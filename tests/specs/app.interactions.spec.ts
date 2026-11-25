@@ -5,7 +5,7 @@ test.describe('app: sign in and code', () => {
     await page.goto('/sign-in');
     await page.getByRole('button', { name: 'Send code' }).click();
     await expect(page.getByText('Enter your email')).toBeVisible();
-    await page.getByLabel('Email').fill('pastor@gracechapel.org');
+    await page.getByLabel('Email', { exact: true }).fill('pastor@gracechapel.org');
     await page.getByRole('button', { name: 'Send code' }).click();
     await expect(page).toHaveURL(/\/confirm-email$/);
     await expect(page.getByText('pastor@gracechapel.org')).toBeVisible();
@@ -25,7 +25,7 @@ test.describe('app: sign in and code', () => {
     });
     await expect(page.getByLabel('Digit 6')).toHaveValue('3');
     await page.getByRole('button', { name: 'Verify and continue' }).click();
-    await expect(page.getByText('Not connected to backend')).toBeVisible();
+    await expect(page.getByText('Not connected to backend', { exact: true })).toBeVisible();
     await expect(page).toHaveURL(/\/confirm-email$/);
   });
 
@@ -34,9 +34,9 @@ test.describe('app: sign in and code', () => {
     await page.getByRole('button', { name: 'Continue' }).click();
     await expect(page.getByText('Enter a name')).toBeVisible();
     await expect(page.getByText('Please accept the Terms of Service and Privacy Policy')).toBeVisible();
-    await page.getByLabel('Name of church or individual').fill('Grace Chapel');
-    await page.getByLabel('Email').fill('pastor@gracechapel.org');
-    await page.getByLabel('City').fill('Lagos');
+    await page.getByLabel('Name of church or individual', { exact: true }).fill('Grace Chapel');
+    await page.getByLabel('Email', { exact: true }).fill('pastor@gracechapel.org');
+    await page.getByLabel('City', { exact: true }).fill('Lagos');
     await page.getByRole('checkbox').check();
     await page.getByRole('button', { name: 'Continue' }).click();
     await expect(page).toHaveURL(/\/confirm-email$/);
@@ -53,7 +53,7 @@ test.describe('app: plans and payment', () => {
     await page.getByRole('radio', { name: /Annual/ }).click();
     await expect(page.getByText('Growth, annual')).toBeVisible();
     await page.getByRole('button', { name: /Pay with Google Pay/ }).click();
-    await expect(page.getByText('Not connected to backend')).toBeVisible();
+    await expect(page.getByText('Not connected to backend', { exact: true })).toBeVisible();
   });
 
   test('payment result without a reference shows the failure card, with all states in review mode', async ({ page }) => {
@@ -72,7 +72,7 @@ test.describe('app: plans and payment', () => {
     await page.goto('/trial-ended?demo=trial-ended');
     await page.getByRole('radio', { name: /Ministry/ }).check();
     await page.getByRole('button', { name: 'Continue to payment' }).click();
-    await expect(page.getByText('Not connected to backend')).toBeVisible();
+    await expect(page.getByText('Not connected to backend', { exact: true })).toBeVisible();
   });
 });
 
@@ -99,7 +99,7 @@ test.describe('app: live console', () => {
     await page.getByRole('button', { name: 'Previous verse' }).click();
     await page.getByRole('button', { name: 'Previous verse' }).click();
     await expect(preview).toContainText('John 3:15');
-    await page.getByLabel('Bible version').selectOption('NLT');
+    await page.getByLabel('Bible version', { exact: true }).selectOption('NLT');
     await expect(preview).toContainText('John 3:15 · NLT');
     await page.getByRole('radio', { name: 'Manual' }).click();
     await expect(page.getByRole('radio', { name: 'Manual' })).toHaveAttribute('aria-checked', 'true');
@@ -146,7 +146,7 @@ test.describe('app: audience link', () => {
     await page.goto('/audience-link');
     await settle(page);
     await expect(page.getByRole('img', { name: /QR code for/ })).toBeVisible();
-    const link = page.getByLabel('Link');
+    const link = page.getByLabel('Link', { exact: true });
     const before = await link.inputValue();
     await page.getByRole('button', { name: 'Copy' }).click();
     await expect(page.getByText('Link copied.')).toBeVisible();
@@ -167,7 +167,7 @@ test.describe('app: library', () => {
     await expect(page.getByRole('row')).toHaveCount(2);
     await page.getByLabel('Search songs').fill('');
     await page.getByRole('button', { name: 'Licensed', exact: true }).click();
-    await expect(page.getByRole('cell', { name: /Great Is Thy Faithfulness/ })).toBeVisible();
+    await expect(page.getByRole('cell', { name: /Great Is Thy Faithfulness/ }).first()).toBeVisible();
     await expect(page.getByRole('cell', { name: /Amazing Grace/ })).toHaveCount(0);
     await page.getByRole('button', { name: 'Add Great Is Thy Faithfulness to your set' }).click();
     await expect(page.getByText('Great Is Thy Faithfulness added to your set.')).toBeVisible();
@@ -178,11 +178,11 @@ test.describe('app: library', () => {
     await page.getByRole('button', { name: 'Submit for review' }).click();
     await expect(page.getByText('Enter the song title')).toBeVisible();
     await expect(page.getByText('Confirm you have the right to share these lyrics')).toBeVisible();
-    await page.getByLabel('Title').fill('Nothing but the Blood');
-    await page.getByLabel('Lyrics').fill('What can wash away my sin?\nNothing but the blood of Jesus');
+    await page.getByLabel('Title', { exact: true }).fill('Nothing but the Blood');
+    await page.getByLabel('Lyrics', { exact: true }).fill('What can wash away my sin?\nNothing but the blood of Jesus');
     await page.getByRole('checkbox', { name: /right to share/ }).check();
     await page.getByRole('button', { name: 'Submit for review' }).click();
-    await expect(page.getByText('Not connected to backend')).toBeVisible();
+    await expect(page.getByText('Not connected to backend', { exact: true })).toBeVisible();
   });
 
   test('song detail: show on screen goes to the console with the lyrics', async ({ page }) => {
@@ -216,7 +216,7 @@ test.describe('app: account', () => {
   test('settings save (reversible) and audience colours', async ({ page }) => {
     await page.goto('/settings');
     await settle(page);
-    await page.getByLabel('City').fill('Abuja');
+    await page.getByLabel('City', { exact: true }).fill('Abuja');
     await page.getByText('High contrast').click();
     await page.getByRole('button', { name: 'Save changes' }).click();
     await expect(page.getByText('Settings saved.')).toBeVisible();
@@ -235,9 +235,10 @@ test.describe('app: account', () => {
     const dialog = page.getByRole('dialog');
     await expect(dialog).toContainText('This cannot be undone');
     await dialog.getByRole('button', { name: 'Delete my data' }).click();
-    await expect(dialog.getByText('Not connected to backend')).toBeVisible();
+    await expect(dialog.getByText('Not connected to backend', { exact: true })).toBeVisible();
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
     await page.getByRole('button', { name: 'Request export' }).click();
-    await expect(page.getByText('Not connected to backend').first()).toBeVisible();
+    await expect(page.getByText('Not connected to backend', { exact: true }).first()).toBeVisible();
   });
 
   test('terms update: accept is disabled until ticked, then not faked', async ({ page }) => {
@@ -247,7 +248,7 @@ test.describe('app: account', () => {
     await expect(accept).toBeDisabled();
     await page.getByRole('checkbox').check();
     await accept.click();
-    await expect(page.getByText('Not connected to backend')).toBeVisible();
+    await expect(page.getByText('Not connected to backend', { exact: true })).toBeVisible();
   });
 
   test('switch device: code validation, then not faked; emergency switch not faked', async ({ page }) => {
@@ -257,10 +258,10 @@ test.describe('app: account', () => {
     await expect(page.getByText('Enter the 6-digit code')).toBeVisible();
     for (const [i, d] of [...'123456'].entries()) await page.locator(`#sw-${i}`).fill(d);
     await page.getByRole('button', { name: 'Switch to this device' }).click();
-    await expect(page.getByText('Not connected to backend')).toBeVisible();
+    await expect(page.getByText('Not connected to backend', { exact: true })).toBeVisible();
     await page.goto('/switch-device/unavailable');
     await page.getByRole('button', { name: 'Request emergency switch' }).click();
-    await expect(page.getByText('Not connected to backend')).toBeVisible();
+    await expect(page.getByText('Not connected to backend', { exact: true })).toBeVisible();
   });
 
   test('billing: cancel asks for confirmation and is not faked', async ({ page }) => {
@@ -269,7 +270,7 @@ test.describe('app: account', () => {
     await page.getByRole('button', { name: 'Cancel', exact: true }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('button', { name: 'Cancel subscription' }).click();
-    await expect(dialog.getByText('Not connected to backend')).toBeVisible();
+    await expect(dialog.getByText('Not connected to backend', { exact: true })).toBeVisible();
   });
 
   test('bottom tab bar below 700px navigates', async ({ page }) => {

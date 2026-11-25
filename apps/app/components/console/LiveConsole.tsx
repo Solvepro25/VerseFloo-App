@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { errorMessage } from '@versefloo/api-types';
 import { Button, Card, IconMic, Pill, PageHeader, Segmented, Skeleton, StatusDot, cx, textLinkClass, useToast } from '@versefloo/ui';
 import { Waveform } from '@/components/common/Waveform';
@@ -75,18 +75,28 @@ export function LiveConsole() {
     } else router.push('/console/first-run');
   };
 
+  // only the latest verse request may update the screen (rapid previous/next clicks)
+  const verseSeq = useRef(0);
   const showVerse = async (reference: string, version = c.version) => {
+    const seq = ++verseSeq.current;
     try {
       const v = await libraryService.getVerse(reference, version);
+      if (seq !== verseSeq.current) return;
       c.show({ kind: 'scripture', reference: v.reference, version: v.version, text: v.text, verified: v.verified });
     } catch (e) {
+      if (seq !== verseSeq.current) return;
       toast.error(errorMessage(e, `Could not load ${reference}.`));
     }
   };
   const step = (delta: number) => {
-    if (c.now.kind !== 'scripture') return;
-    const ref = stepReference(c.now.reference, delta);
-    if (ref) void showVerse(ref, c.now.version);
+    // read the live store state: quick repeated clicks must each move one verse
+    const now = useConsole.getState().now;
+    if (now.kind !== 'scripture') return;
+    const ref = stepReference(now.reference, delta);
+    if (!ref) return;
+    // optimistic: move the reference at once so the next click steps from here
+    useConsole.setState({ now: { ...now, reference: ref } });
+    void showVerse(ref, now.version);
   };
   const changeVersion = (code: string) => {
     c.setVersion(code);

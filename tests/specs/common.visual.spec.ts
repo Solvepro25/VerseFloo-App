@@ -22,7 +22,7 @@ mkdirSync(out, { recursive: true });
 const TOLERANCE: Record<number, number> = {
   77: 0.12, // mobile hero: source content overflows its fixed 840px section
   0: 0.06, 1: 0.06, 48: 0.06, 59: 0.06, // console starts idle ("Tap to start") instead of mid-service
-  14: 0.08, 15: 0.08, // source rights pills render their CSS as text (design bug)
+  14: 0.08, 15: 0.08, 50: 0.09, 60: 0.09, // source rights pills render their CSS as text (design bug)
   12: 0.06, 2: 0.08, // set up form starts empty (design shows filled demo values)
 };
 const DEFAULT_TOLERANCE = 0.05;

@@ -1,10 +1,10 @@
-import type { InputHTMLAttributes, ReactNode, Ref, SelectHTMLAttributes, TextareaHTMLAttributes } from 'react';
-import { useId } from 'react';
+import { Children, cloneElement, isValidElement, useId, type InputHTMLAttributes, type ReactElement, type ReactNode, type Ref, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { cx } from './primitives';
 
 /**
- * Design ".f" field: 12px muted label text wrapping its control.
- * Errors render under the control and are linked with aria-describedby.
+ * Design ".f" field: 12px muted label above its control.
+ * The label is associated by id (not by wrapping) so a select's options or the error text never
+ * leak into the control's accessible name; errors and hints are linked with aria-describedby.
  */
 export function Field({
   label,
@@ -18,21 +18,35 @@ export function Field({
   error?: string | undefined;
   hint?: ReactNode;
   className?: string;
-  /** Pass when the child control is not a direct descendant (otherwise the wrapping <label> associates it). */
+  /** Use when the control already has its own id. */
   htmlFor?: string;
   children: ReactNode;
 }) {
+  const auto = useId();
+  const only = Children.count(children) === 1 && isValidElement(children) ? (children as ReactElement<{ id?: string; 'aria-describedby'?: string }>) : null;
+  const id = htmlFor ?? only?.props.id ?? auto;
+  const descId = `${id}-desc`;
+  const describedBy = error || hint ? descId : undefined;
+  const control = only
+    ? cloneElement(only, {
+        id,
+        'aria-describedby': [only.props['aria-describedby'], describedBy].filter(Boolean).join(' ') || undefined,
+      })
+    : children;
   return (
-    <label className={cx('vf-field', className)} htmlFor={htmlFor}>
-      {label}
-      {children}
-      {hint && !error ? <span className="vf-muted mt-[4px] block">{hint}</span> : null}
+    <div className={cx('vf-field', className)}>
+      <label htmlFor={id}>{label}</label>
+      {control}
       {error ? (
-        <span className="vf-field-error" role="alert">
+        <span id={descId} className="vf-field-error" role="alert">
           {error}
         </span>
+      ) : hint ? (
+        <span id={descId} className="vf-muted mt-[4px] block">
+          {hint}
+        </span>
       ) : null}
-    </label>
+    </div>
   );
 }
 
@@ -61,16 +75,14 @@ export function SearchInput({
   inputClassName,
   ...rest
 }: InputHTMLAttributes<HTMLInputElement> & { label: string; inputClassName?: string }) {
-  const id = useId();
   return (
-    <label className={cx('vf-field m-0', className)} htmlFor={id}>
-      <span className="sr-only">{label}</span>
-      <input id={id} type="search" className={cx('m-0! bg-white', inputClassName)} {...rest} />
-    </label>
+    <div className={cx('vf-field m-0', className)}>
+      <input type="search" aria-label={label} className={cx('m-0! bg-white', inputClassName)} {...rest} />
+    </div>
   );
 }
 
-/** Design checkbox/toggle row is a plain native checkbox styled with accent colour. */
+/** Design checkbox row is a plain native checkbox styled with the accent colour. */
 export function Checkbox({ label, className, ...rest }: InputHTMLAttributes<HTMLInputElement> & { label: ReactNode }) {
   return (
     <label className={cx('flex cursor-pointer items-start gap-[10px] text-[14px]', className)}>

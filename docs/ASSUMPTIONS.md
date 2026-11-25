@@ -52,7 +52,7 @@ Each entry gives the decision, the reason, and where it shows up in the code. Th
 |---|---|---|
 | 77 Homepage mobile | Implementation is ~57 px taller | In the source, the hero content (~864 px) overflows its fixed 840 px section, and the next section overlaps it. Our sections grow with content (L4). |
 | 0/1/48/59 Live console | Idle state, live session clock, "Wednesday service" | B3, B4. |
-| 14/15 Bible versions | Rights column shows real pills | The source swaps `style` and text on these pills (`<span class="p" style="Public domain">background:#DDF0E8…</span>`), so the mockup renders CSS as text. We render the intended green / blue pill. |
+| 14/15, 50/60 Bible versions (and during the trial) | Rights column shows real pills | The source swaps `style` and text on these pills (`<span class="p" style="Public domain">background:#DDF0E8…</span>`), so the mockup renders CSS as text. We render the intended green / blue pill. |
 | 12/2 Set up, 18/24 Sign in, 43 Admin login | Empty form fields | The mockups show filled demo values. Real forms start empty. |
 | 7/10, 19/33, 22/26, 39/54, 46/58 | Only in `?states=all` do they match the board exactly | B1. |
 | All app pages in demo mode | Small "Demo data · not connected to backend" pill bottom-left | Hidden from visual comparison and on projector views. |

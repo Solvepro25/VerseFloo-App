@@ -47,14 +47,13 @@ export function OverviewPage() {
         title="Overview"
         subtitle="Platform health at a glance"
         actions={
-          <label className="vf-field m-0">
-            <span className="sr-only">Period</span>
-            <Select value={range} onChange={(e) => setRange(e.target.value)} className="m-0! w-auto! font-semibold!">
+          <div className="vf-field m-0">
+            <Select aria-label="Period" value={range} onChange={(e) => setRange(e.target.value)} className="m-0! w-auto! font-semibold!">
               <option value="7">Last 7 days</option>
               <option value="30">Last 30 days</option>
               <option value="90">Last 90 days</option>
             </Select>
-          </label>
+          </div>
         }
       />
       {isLoading || !data ? (
@@ -397,7 +396,7 @@ export function PaymentsPage({ overrideRef }: { overrideRef?: string | null }) {
       header: 'Status',
       cell: (p) =>
         p.status === 'pending' && can('payments.override') ? (
-          <button type="button" title="Review and override" onClick={() => router.push(`/payments/override?ref=${encodeURIComponent(p.reference)}`)} className="border-0 bg-transparent p-0">
+          <button type="button" title="Review and override" aria-label={`Review and override ${p.reference}`} onClick={() => router.push(`/payments/override?ref=${encodeURIComponent(p.reference)}`)} className="border-0 bg-transparent p-0">
             <PaymentPill status={p.status} />
           </button>
         ) : (
@@ -437,24 +436,22 @@ export function PaymentsPage({ overrideRef }: { overrideRef?: string | null }) {
       <div className="flex flex-col gap-[10px] wide:flex-row wide:items-center">
         <SearchInput label="Search payments" placeholder="Search reference or email" value={t.q} onChange={(e) => t.setQ(e.target.value)} className="w-full wide:w-[300px]" />
         <div className="flex gap-[10px]">
-          <label className="vf-field m-0">
-            <span className="sr-only">Status</span>
-            <Select value={status} onChange={(e) => { setStatus(e.target.value as typeof status); t.resetPage(); }} className="m-0! w-auto! font-semibold!">
+          <div className="vf-field m-0">
+            <Select aria-label="Status" value={status} onChange={(e) => { setStatus(e.target.value as typeof status); t.resetPage(); }} className="m-0! w-auto! font-semibold!">
               {STATUSES.map(([v, l]) => (
                 <option key={v} value={v}>
                   {l} {v !== 'all' && data ? `(${count(v)})` : ''}
                 </option>
               ))}
             </Select>
-          </label>
-          <label className="vf-field m-0">
-            <span className="sr-only">Period</span>
-            <Select value={period} onChange={(e) => setPeriod(e.target.value)} className="m-0! w-auto! font-semibold!">
+          </div>
+          <div className="vf-field m-0">
+            <Select aria-label="Period" value={period} onChange={(e) => setPeriod(e.target.value)} className="m-0! w-auto! font-semibold!">
               <option value="7">Last 7 days</option>
               <option value="30">Last 30 days</option>
               <option value="90">Last 90 days</option>
             </Select>
-          </label>
+          </div>
         </div>
       </div>
       <div className="vf-card min-w-0">

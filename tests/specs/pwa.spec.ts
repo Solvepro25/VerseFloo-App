@@ -31,6 +31,9 @@ test.describe('app: PWA', () => {
       return { scope: reg.scope, active: !!reg.active };
     });
     expect(ready.active).toBe(true);
+    // make sure this page is controlled by the worker before testing offline behaviour
+    await page.reload();
+    await page.waitForFunction(() => !!navigator.serviceWorker.controller);
     // caches contain the shell, never API or user data
     const cached = await page.evaluate(async () => {
       const keys = await caches.keys();
@@ -42,10 +45,13 @@ test.describe('app: PWA', () => {
     expect(cached.out).toEqual(expect.arrayContaining(['/offline', '/manifest.webmanifest']));
     expect(cached.out.some((p) => /^\/(v1|api|present|audience|payment-result|plan)/.test(p))).toBe(false);
 
+    // Playwright's setOffline does not reach service-worker fetches, so also fail them explicitly
+    await context.route('**/songs', (r) => r.abort('internetdisconnected'));
     await context.setOffline(true);
     await page.goto('/songs').catch(() => {});
     await expect(page.getByRole('heading', { name: 'You are offline' })).toBeVisible();
     await context.setOffline(false);
+    await context.unroute('**/songs');
   });
 
   test('a waiting worker shows the update toast and refreshes on request', async ({ page }) => {

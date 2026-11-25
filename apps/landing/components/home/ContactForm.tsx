@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ContactRequest, errorMessage, isNotConnected } from '@versefloo/api-types';
+import { errorMessage, isNotConnected } from '@versefloo/api-types/client';
+import { ContactRequest } from '@versefloo/api-types/support';
 import { Button, Field, IconCheck, Input, NotConnected, Textarea } from '@versefloo/ui';
 import { supportService } from '@/services/support';
 

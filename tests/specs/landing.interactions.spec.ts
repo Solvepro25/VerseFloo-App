@@ -103,18 +103,18 @@ test.describe('landing: contact form', () => {
     await page.getByRole('button', { name: 'Send message' }).click();
     await expect(page.getByText('Enter your name')).toBeVisible();
     await expect(page.getByText('Enter your email')).toBeVisible();
-    await page.getByLabel('Email').fill('not-an-email');
+    await page.getByLabel('Email', { exact: true }).fill('not-an-email');
     await page.getByRole('button', { name: 'Send message' }).click();
     await expect(page.getByText('Enter a valid email')).toBeVisible();
   });
 
   test('valid submission without a backend shows "Not connected to backend"', async ({ page }) => {
     await page.goto('/#support');
-    await page.getByLabel('Name').fill('Grace Chapel');
-    await page.getByLabel('Email').fill('pastor@gracechapel.org');
-    await page.getByLabel('Message').fill('How do I add my church licence number?');
+    await page.getByLabel('Name', { exact: true }).fill('Grace Chapel');
+    await page.getByLabel('Email', { exact: true }).fill('pastor@gracechapel.org');
+    await page.getByLabel('Message', { exact: true }).fill('How do I add my church licence number?');
     await page.getByRole('button', { name: 'Send message' }).click();
-    await expect(page.getByText('Not connected to backend')).toBeVisible();
+    await expect(page.getByText('Not connected to backend', { exact: true })).toBeVisible();
     await expect(page.getByText('Message sent')).toHaveCount(0);
   });
 });

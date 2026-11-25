@@ -26,6 +26,10 @@ Playwright (1.48.2, Chromium) has one **project per app** (`landing`, `app`, `ad
 | `common.a11y.spec.ts` | axe-core (WCAG 2.0/2.1 A + AA tags) on every route; fails on any **serious** or **critical** violation. | axe |
 | `common.visual.spec.ts` | Each of the 90 screens is screenshotted at its native width (1280 / 820 / 390, full page for landing) and compared with the render of the extracted original (`tests/reference`) using pixelmatch. Fails above 5%, or a higher tolerance where a justified deviation applies (listed in the spec and ASSUMPTIONS.md). Writes `tests/report/visual/<screen>.json`. With `CAPTURE_WIDTHS=1` it also captures every route at all 10 widths as attachments for review. | 4 |
 
+The offline test aborts the navigation with `context.route()` in addition to `setOffline()`, because Playwright's offline emulation does not reach requests made by a service worker. `playwright.config.ts` enables `PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS` so routes see those requests.
+
+The microphone test runs with Chromium's fake media device (`--use-fake-device-for-media-stream`), so the live console's start/stop, waveform and session timer are exercised headless.
+
 Side-by-side review images: `node tests/scripts/compare.mjs <baseUrl> <route> <screen> …` writes `tests/compare/<screen>-{actual,diff,side}.png`.
 
 ## Mock mode
@@ -40,6 +44,8 @@ Run Lighthouse against the production servers:
 npx lighthouse@12 http://localhost:3000/ --only-categories=seo,performance,accessibility --chrome-flags="--headless" --output=html --output-path=tests/report/lighthouse-landing.html
 npx lighthouse@12 http://localhost:3001/console --only-categories=pwa,best-practices --chrome-flags="--headless" --output=html --output-path=tests/report/lighthouse-app.html
 ```
+
+**Last measured** (Lighthouse 12.2.1, default mobile profile with 4× CPU throttling, local production server on the development machine), landing `/`: **Performance 78 · Accessibility 100 · Best practices 100 · SEO 100**. LCP 2.6 s, TBT 760 ms, CLS 0. The homepage ships 141 kB of first-load JS; most of the blocking time is the shared React/Next runtime. Further gains would come from deferring hydration of the contact form, which is below the fold.
 
 Lighthouse 12 removed the PWA category. The PWA checks it used to make (manifest, icons, service worker, offline response, theme colour, iOS meta) are covered by `pwa.spec.ts`.
 

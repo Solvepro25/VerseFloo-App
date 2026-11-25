@@ -423,32 +423,29 @@ export function AuditLogPage() {
       <div className="flex flex-col gap-[10px] wide:flex-row wide:items-center">
         <SearchInput label="Search the audit log" placeholder="Search target or admin" value={t.q} onChange={(e) => t.setQ(e.target.value)} className="w-full wide:w-[300px]" />
         <div className="flex flex-wrap gap-[10px]">
-          <label className="vf-field m-0">
-            <span className="sr-only">Admin</span>
-            <Select value={admin} onChange={(e) => { setAdmin(e.target.value); t.resetPage(); }} className={sel}>
+          <div className="vf-field m-0">
+            <Select aria-label="Admin" value={admin} onChange={(e) => { setAdmin(e.target.value); t.resetPage(); }} className={sel}>
               <option value="all">All admins</option>
               {admins.map((a) => (
                 <option key={a}>{a}</option>
               ))}
             </Select>
-          </label>
-          <label className="vf-field m-0">
-            <span className="sr-only">Action</span>
-            <Select value={action} onChange={(e) => { setAction(e.target.value); t.resetPage(); }} className={sel}>
+          </div>
+          <div className="vf-field m-0">
+            <Select aria-label="Action" value={action} onChange={(e) => { setAction(e.target.value); t.resetPage(); }} className={sel}>
               <option value="all">All actions</option>
               {actions.map((a) => (
                 <option key={a}>{a}</option>
               ))}
             </Select>
-          </label>
-          <label className="vf-field m-0">
-            <span className="sr-only">Period</span>
-            <Select value={period} onChange={(e) => setPeriod(e.target.value)} className={sel}>
+          </div>
+          <div className="vf-field m-0">
+            <Select aria-label="Period" value={period} onChange={(e) => setPeriod(e.target.value)} className={sel}>
               <option value="7">Last 7 days</option>
               <option value="30">Last 30 days</option>
               <option value="90">Last 90 days</option>
             </Select>
-          </label>
+          </div>
         </div>
       </div>
       <div className="vf-card min-w-0">

@@ -1,5 +1,6 @@
 import { urls, useMocks } from '@versefloo/config';
-import { ContactResponse, NotConnectedError, apiRequest, type ContactRequest } from '@versefloo/api-types';
+import { NotConnectedError, apiRequest } from '@versefloo/api-types/client';
+import { ContactResponse, type ContactRequest } from '@versefloo/api-types/support';
 
 export interface SupportService {
   /** POST /v1/support/messages */

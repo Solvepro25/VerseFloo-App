@@ -48,6 +48,7 @@ const DEVIATIONS = {
   0: 'Starts idle ("Tap to start") instead of mid-service; live clock.', 1: 'Starts idle instead of mid-service.',
   48: 'Starts idle instead of mid-service.', 59: 'Starts idle instead of mid-service.',
   14: 'Rights pills rendered as intended (source renders CSS text).', 15: 'Rights pills rendered as intended (source renders CSS text).',
+  50: 'Rights pills rendered as intended (source renders CSS text).', 60: 'Rights pills rendered as intended (source renders CSS text).',
   12: 'Form starts empty (design shows demo values).', 2: 'Form starts empty (design shows demo values).',
   18: 'Email field starts empty.', 24: 'Email field starts empty.', 43: 'Fields start empty.',
   7: 'Product shows only the live state; `?states=all` reproduces the board.', 10: 'As 7.',
