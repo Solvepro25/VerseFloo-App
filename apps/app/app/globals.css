@@ -1,0 +1,9 @@
+@import 'tailwindcss';
+@import '@versefloo/tokens/theme.css';
+@import '@versefloo/tokens/base.css';
+
+@source '../../../packages/ui/src';
+
+/* waveform bars animate from the live audio level (see components/console/Waveform.tsx) */
+.vf-wave span { transition: height 80ms linear; }
+@media (prefers-reduced-motion: reduce) { .vf-wave span { transition: none; } }

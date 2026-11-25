@@ -5,8 +5,19 @@
   "exports": {
     "./theme.css": "./theme.css",
     "./base.css": "./base.css",
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./font": "./src/font.ts"
   },
-  "scripts": { "typecheck": "tsc --noEmit -p tsconfig.json", "lint": "echo 'tokens: nothing to lint'" },
-  "devDependencies": { "typescript": "5.9.3", "@versefloo/config": "workspace:*" }
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "echo 'tokens: nothing to lint'"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@versefloo/config": "workspace:*",
+    "next": "15.5.29"
+  },
+  "peerDependencies": {
+    "next": "^15.5.0"
+  }
 }

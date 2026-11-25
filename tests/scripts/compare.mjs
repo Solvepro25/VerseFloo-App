@@ -26,7 +26,8 @@ export async function compareOne(browser, route, index, opts = {}) {
   const ref = PNG.sync.read(readFileSync(path.join(root, 'tests/reference', `${name}.png`)));
   const ctx = await browser.newContext({ viewport: { width: s.width, height: Math.min(s.height, 1200) }, ...(opts.context ?? {}) });
   const page = await ctx.newPage();
-  await page.goto(new URL(route, baseUrl).href, { waitUntil: 'networkidle' });
+  await page.goto(new URL(route, baseUrl).href, { waitUntil: 'load' });
+  await page.waitForTimeout(opts.settleMs ?? 1200);
   await page.evaluate(() => document.fonts.ready);
   await page.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}' });
   const fullPage = s.height > 1200 || opts.fullPage;

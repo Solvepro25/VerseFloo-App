@@ -1,15 +1,8 @@
 import type { Metadata, Viewport } from 'next';
-import { Plus_Jakarta_Sans } from 'next/font/google';
+import { fontVariables } from '@versefloo/tokens/font';
 import { brand, urls } from '@versefloo/config';
 import './globals.css';
 
-// Self-hosted at build time by next/font (no runtime request to Google).
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ['latin', 'latin-ext', 'vietnamese'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-jakarta',
-  display: 'swap',
-});
 
 const description =
   'Let AI listen, understand and display Bible scriptures and worship lyrics on your church screen, while you focus on the ministry.';
@@ -35,7 +28,7 @@ export const viewport: Viewport = { themeColor: '#7A1F2B', width: 'device-width'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={jakarta.variable}>
+    <html lang="en" className={fontVariables}>
       <body className="bg-page text-navy">
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-[16px] focus:top-[16px] focus:z-50 focus:rounded-[10px] focus:bg-white focus:px-[16px] focus:py-[10px]">
           Skip to content

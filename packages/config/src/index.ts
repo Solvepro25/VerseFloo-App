@@ -46,9 +46,9 @@ export const siteLinks = {
 
 export const appLinks = {
   signIn: `${urls.app}/sign-in`,
-  /** Sign-up starts at sign-in with intent=trial; the email code flow creates the account. */
-  startTrial: `${urls.app}/sign-in?intent=trial`,
-  startTrialWithPlan: (plan: string) => `${urls.app}/sign-in?intent=trial&plan=${encodeURIComponent(plan)}`,
+  /** Free trial starts at Set up (design 12: "Step 1 of 2 · Your details"), then the email code. */
+  startTrial: `${urls.app}/setup`,
+  startTrialWithPlan: (plan: string) => `${urls.app}/setup?plan=${encodeURIComponent(plan)}`,
 } as const;
 
 /** NEXT_PUBLIC_USE_MOCKS=true selects the mock service adapters. */

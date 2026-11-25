@@ -4,7 +4,7 @@
  * Import after `@import "tailwindcss";` in each app's globals.css.
  */
 @theme {
-  --font-sans: var(--font-jakarta), 'Plus Jakarta Sans', sans-serif;
+  --font-sans: var(--font-jakarta), var(--font-jakarta-ext), var(--font-jakarta-vi), 'Plus Jakarta Sans', sans-serif;
   --font-serif: Georgia, serif;
 
   /* breakpoints: phone < 700 <= tablet < 1100 <= desktop. Admin drawer < 1000. */
