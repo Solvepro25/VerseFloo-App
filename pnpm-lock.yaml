@@ -8,6 +8,70 @@ importers:
 
   .: {}
 
+  apps/admin:
+    dependencies:
+      '@hookform/resolvers':
+        specifier: 5.2.2
+        version: 5.2.2(react-hook-form@7.66.0(react@19.1.10))
+      '@tanstack/react-query':
+        specifier: 5.90.10
+        version: 5.90.10(react@19.1.10)
+      '@versefloo/api-types':
+        specifier: workspace:*
+        version: link:../../packages/api-types
+      '@versefloo/config':
+        specifier: workspace:*
+        version: link:../../packages/config
+      '@versefloo/tokens':
+        specifier: workspace:*
+        version: link:../../packages/tokens
+      '@versefloo/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      next:
+        specifier: 15.5.29
+        version: 15.5.29(@types/node@22.19.1)(react-dom@19.1.10(react@19.1.10))(react@19.1.10)
+      qrcode:
+        specifier: 1.5.4
+        version: 1.5.4
+      react:
+        specifier: 19.1.10
+        version: 19.1.10
+      react-dom:
+        specifier: 19.1.10
+        version: 19.1.10(react@19.1.10)
+      react-hook-form:
+        specifier: 7.66.0
+        version: 7.66.0(react@19.1.10)
+      zod:
+        specifier: 4.1.12
+        version: 4.1.12
+    devDependencies:
+      '@tailwindcss/postcss':
+        specifier: 4.1.17
+        version: 4.1.17
+      '@types/node':
+        specifier: 22.19.1
+        version: 22.19.1
+      '@types/qrcode':
+        specifier: 1.5.6
+        version: 1.5.6
+      '@types/react':
+        specifier: 19.1.17
+        version: 19.1.17
+      '@types/react-dom':
+        specifier: 19.1.11
+        version: 19.1.11(@types/react@19.1.17)
+      eslint:
+        specifier: 9.39.5
+        version: 9.39.5(jiti@2.7.0)
+      tailwindcss:
+        specifier: 4.1.17
+        version: 4.1.17
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
   apps/app:
     dependencies:
       '@hookform/resolvers':

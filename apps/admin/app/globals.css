@@ -1,0 +1,14 @@
+@import 'tailwindcss';
+@import '@versefloo/tokens/theme.css';
+@import '@versefloo/tokens/base.css';
+
+@source '../../../packages/ui/src';
+
+/* admin range inputs (AI provider thresholds) */
+input[type='range'] { accent-color: var(--color-navy); }
+
+/* admin breakpoints: sidebar ≥1000px (drawer below); two-column table + detail ≥1240px */
+@theme {
+  --breakpoint-nav: 1000px;
+  --breakpoint-wide: 1240px;
+}

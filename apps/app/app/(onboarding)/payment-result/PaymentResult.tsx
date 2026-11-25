@@ -68,7 +68,7 @@ export function PaymentResult() {
   if (all)
     return (
       <Row all>
-        <Confirming reference="WA-8F2K41" />
+        <Confirming reference="VF-8F2K41" />
         <Confirmed label="Starter, monthly · $29.99" nextRenewal="Dec 7" />
         <Failed />
       </Row>
