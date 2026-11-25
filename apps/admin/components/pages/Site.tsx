@@ -163,7 +163,7 @@ export function SeoPage() {
             <Switch checked={form.indexable} onChange={(v) => setForm({ ...form, indexable: v })} label="Allow indexing" />
           </div>
         </section>
-        <div className="flex flex-col gap-[20px] wide:flex-1">
+        <div className="flex min-w-0 flex-col gap-[20px] wide:flex-1">
           <section className="vf-card">
             <CardHead title="Search result preview" />
             <div className="text-[12px] text-muted">{host}</div>
@@ -298,7 +298,7 @@ export function LegalPagesPage() {
               />
             </div>
           </section>
-          <div className="flex flex-col gap-[20px] wide:flex-1">
+          <div className="flex min-w-0 flex-col gap-[20px] wide:flex-1">
             <section className="vf-card">
               <CardHead title="Versions" />
               <ul className="m-0 list-none p-0 text-[13px]">

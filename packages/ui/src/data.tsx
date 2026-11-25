@@ -42,7 +42,7 @@ export function GridTable<T>({
 }) {
   const grid: CSSProperties = { gridTemplateColumns: template };
   return (
-    <div className="-mx-[2px] overflow-x-auto px-[2px]" role="region" aria-label={caption} tabIndex={0}>
+    <div className="relative -mx-[2px] overflow-x-auto px-[2px]" role="region" aria-label={caption} tabIndex={0}>
       <div role="table" aria-label={caption} style={{ minWidth }}>
         <div role="row" className="grid gap-[10px] pb-[10px]" style={grid}>
           {columns.map((c) => (

@@ -1,0 +1,48 @@
+# Testing
+
+Everything runs against **production builds** in mock mode (`NEXT_PUBLIC_USE_MOCKS=true`).
+
+```bash
+pnpm install
+pnpm typecheck && pnpm lint
+NEXT_PUBLIC_USE_MOCKS=true pnpm build          # Windows: from a C:\ (upper-case) cwd, see below
+pnpm test:reference                             # renders design/screens/*.html → tests/reference/*.png
+pnpm test                                       # starts (or reuses) the three servers and runs Playwright
+node tests/scripts/report.mjs                   # writes docs/REPORT.md from the run
+```
+
+Playwright (1.48.2, Chromium) has one **project per app** (`landing`, `app`, `admin`), each with its own base URL. `playwright.config.ts` starts `next start` on 3000, 3001 and 3002, or reuses servers already running there.
+
+## Suites
+
+| Spec | What it checks | Requirement |
+|---|---|---|
+| `common.routes.spec.ts` | Visits every route of each app (the 90 screens' routes plus extra routes such as `/offline` and `/present/[code]`). Fails on console errors, hydration warnings, uncaught errors and failed or 4xx/5xx requests. The not-found route must return 404. | 1 |
+| `landing.interactions.spec.ts` | Section links scroll; sticky header; mobile menu (open, navigate, Escape); env-driven CTA URLs; footer legal links; Monthly/Annual toggle (click and arrow keys); plan CTAs; FAQ accordion; contact form invalid and valid (shows "Not connected"); legal TOC scroll-spy and mobile select; placeholder and rebrand checks; 404; metadata, sitemap, robots, OG image; no service worker. | 2, 3 |
+| `app.interactions.spec.ts` | Sign-in validation; code boxes (advance, paste, invalid code, verification never faked); set up validation and consent; plan selection updates the summary; payment never faked; payment-result states; trial states; console (Show/Dismiss, previous/next verse, version picker, Auto/Manual, clear, stanza select, microphone with a granted permission, waveform and timer); audience sync to a second page and connected status; audience link copy and reset dialog; song search, filter and add; song submit validation; show on screen; Bible version toggle and default; service history; settings save; data deletion (code, checkbox, dialog, never faked); terms acceptance; device switch and emergency switch; billing cancel dialog; bottom tab bar. | 2, 3 |
+| `admin.interactions.spec.ts` | Login and TOTP validation, never faked; authenticator QR and recovery codes; recovery validation; role-aware sidebar (Super vs Support) and the no-access page; drawer below 1000px; users search, filter, pagination, detail, CSV download (content checked); every row action behind a confirmation dialog; suspend requires a reason; payments filter; override requires a reason and the Paystack check; audit log filters; song review and takedown dialogs; coverage switches and locked versions; provider test and thresholds; SEO length validation and preview; legal draft, preview and publish rules; team invite validation; support inbox tabs; noindex and no service worker. | 2, 3 |
+| `pwa.spec.ts` (app) | Manifest fields and every icon (PNG, any + maskable); iOS standalone meta; service worker registers; cache only holds `vf-*` shell entries (never `/v1`, `/present`, payment routes); offline navigation shows the offline page; a waiting worker shows "A new version is available." and Refresh reloads; `/sw.js` is `no-store` and versioned. | 6 |
+| `common.overflow.spec.ts` | Every route at 360, 375, 390, 430, 768, 820, 1024, 1280, 1440 and 1920 px: `documentElement.scrollWidth` must not exceed the viewport. Tables scroll inside their card. | 5 |
+| `common.a11y.spec.ts` | axe-core (WCAG 2.0/2.1 A + AA tags) on every route; fails on any **serious** or **critical** violation. | axe |
+| `common.visual.spec.ts` | Each of the 90 screens is screenshotted at its native width (1280 / 820 / 390, full page for landing) and compared with the render of the extracted original (`tests/reference`) using pixelmatch. Fails above 5%, or a higher tolerance where a justified deviation applies (listed in the spec and ASSUMPTIONS.md). Writes `tests/report/visual/<screen>.json`. With `CAPTURE_WIDTHS=1` it also captures every route at all 10 widths as attachments for review. | 4 |
+
+Side-by-side review images: `node tests/scripts/compare.mjs <baseUrl> <route> <screen> …` writes `tests/compare/<screen>-{actual,diff,side}.png`.
+
+## Mock mode
+
+The suites prove that mocks never fake irreversible results. Every payment, verification, deletion, override and admin write is expected to show "Not connected to backend". The contact form success state and real payment confirmation require `NEXT_PUBLIC_API_URL`. Point it at a staging API, or at a stub that implements BACKEND.md, to exercise them.
+
+## Lighthouse
+
+Run Lighthouse against the production servers:
+
+```bash
+npx lighthouse@12 http://localhost:3000/ --only-categories=seo,performance,accessibility --chrome-flags="--headless" --output=html --output-path=tests/report/lighthouse-landing.html
+npx lighthouse@12 http://localhost:3001/console --only-categories=pwa,best-practices --chrome-flags="--headless" --output=html --output-path=tests/report/lighthouse-app.html
+```
+
+Lighthouse 12 removed the PWA category. The PWA checks it used to make (manifest, icons, service worker, offline response, theme colour, iOS meta) are covered by `pwa.spec.ts`.
+
+## Windows note
+
+Build from a working directory whose drive letter is upper case (`C:\…`). With a lower-case `c:\…` cwd, webpack resolves Next's client modules under two paths and every page fails with "invariant expected layout router to be mounted". `common.routes.spec.ts` catches this, because the error is logged to the console. In Git Bash, `cd /c/...` gives an upper-case drive.

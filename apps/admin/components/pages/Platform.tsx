@@ -120,7 +120,7 @@ export function ProvidersPage() {
           {card('speech', 'Speech recognition', true)}
           {card('reasoning', 'Reasoning and extraction', false)}
         </div>
-        <div className="flex flex-col gap-[20px] wide:flex-1">
+        <div className="flex min-w-0 flex-col gap-[20px] wide:flex-1">
           <section className="vf-card">
             <CardHead title="Confidence thresholds" />
             {threshold('autoShow', 'Show scripture automatically')}
@@ -349,8 +349,8 @@ export function TeamPage() {
             rowKey={(r) => r[0]}
             columns={[
               { key: 'a', header: 'Action', cell: (r) => r[0] },
-              { key: 's', header: 'Super', cell: () => <span className="flex justify-center text-success" aria-label="Yes"><IconCheck size={16} /></span> },
-              { key: 'p', header: 'Support', cell: (r) => (r[1] ? <span className="flex justify-center text-success" aria-label="Yes"><IconCheck size={16} /></span> : <span className="vf-muted block text-center" aria-label="No">–</span>) },
+              { key: 's', header: 'Super', cell: () => <span className="flex justify-center text-success"><IconCheck size={16} /><span className="sr-only">Yes</span></span> },
+              { key: 'p', header: 'Support', cell: (r) => (r[1] ? <span className="flex justify-center text-success"><IconCheck size={16} /><span className="sr-only">Yes</span></span> : <span className="vf-muted block text-center"><span aria-hidden="true">–</span><span className="sr-only">No</span></span>) },
             ]}
           />
         </section>

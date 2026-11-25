@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { AdminPayment, Customer, CustomerAction } from '@versefloo/api-types';
 import {
@@ -482,7 +482,7 @@ export function PaymentsPage({ overrideRef }: { overrideRef?: string | null }) {
 
 function OverrideDialog({ reference, payments }: { reference: string | null; payments: AdminPayment[] | undefined }) {
   const router = useRouter();
-  const pending = payments?.filter((p) => p.status === 'pending') ?? [];
+  const pending = useMemo(() => payments?.filter((p) => p.status === 'pending') ?? [], [payments]);
   const [ref, setRef] = useState(reference ?? '');
   useEffect(() => {
     if (!ref && pending[0]) setRef(pending[0].reference);

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { BibleSource, SongReview, Takedown, Translation } from '@versefloo/api-types';
 import { IconCheck, IconClose, Button, ConfirmDialog, EmptyState, Field, GridTable, Input, PageHeader, PageSkeleton, Pill, Progress, Select, Switch, Textarea, cx, textLinkClass, type Column } from '@versefloo/ui';
@@ -113,8 +113,8 @@ export function TranslationsPage() {
             >
               <div className="font-semibold">{file ? file.name : 'Drop a USFM, OSIS or USX file'}</div>
               <div className="vf-muted">{file ? `${Math.round(file.size / 1024)} KB` : 'or choose a file'}</div>
-              <input ref={fileRef} type="file" accept=".usfm,.sfm,.xml,.osis,.usx,.zip" className="sr-only" tabIndex={-1} onChange={(e) => accept(e.target.files?.[0])} />
             </div>
+            <input ref={fileRef} type="file" accept=".usfm,.sfm,.xml,.osis,.usx,.zip" className="sr-only" tabIndex={-1} aria-label="Bible text file" onChange={(e) => accept(e.target.files?.[0])} />
             <div className="mb-[14px] flex items-center gap-[8px] text-[13px]">
               <span className="flex-1">Licence document</span>
               {licence ? (
@@ -245,7 +245,7 @@ export function BibleSourcePage() {
             <ActionError error={test.error} action="Running tests" />
           </section>
         </div>
-        <div className="flex flex-col gap-[20px] wide:flex-1">
+        <div className="flex min-w-0 flex-col gap-[20px] wide:flex-1">
           <section className="vf-card">
             <CardHead title="Usage this month" />
             <div className="text-[26px] font-bold">
@@ -293,7 +293,7 @@ export function SongCataloguePage() {
   const [selected, setSelected] = useState<string | null>(null);
   const { can } = useSession();
   const [confirm, setConfirm] = useState<null | 'reject' | 'remove'>(null);
-  const list = reviews.data ?? [];
+  const list = useMemo(() => reviews.data ?? [], [reviews.data]);
   useEffect(() => {
     if (!selected && list[0]) setSelected(list[0].id);
   }, [list, selected]);
@@ -380,7 +380,7 @@ export function TakedownsPage() {
   const [selected, setSelected] = useState<string | null>(null);
   const [notes, setNotes] = useState('');
   const [confirm, setConfirm] = useState<null | 'remove' | 'reject'>(null);
-  const list = data ?? [];
+  const list = useMemo(() => data ?? [], [data]);
   useEffect(() => {
     if (!selected && list[0]) setSelected(list[0].id);
   }, [list, selected]);

@@ -19,6 +19,8 @@
     "@types/node": "22.19.1",
     "pixelmatch": "6.0.0",
     "pngjs": "7.0.0",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "@types/pngjs": "6.0.5",
+    "@types/pixelmatch": "5.2.6"
   }
 }
