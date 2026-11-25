@@ -1,0 +1,12 @@
+{
+  "name": "@versefloo/tokens",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    "./theme.css": "./theme.css",
+    "./base.css": "./base.css",
+    ".": "./src/index.ts"
+  },
+  "scripts": { "typecheck": "tsc --noEmit -p tsconfig.json", "lint": "echo 'tokens: nothing to lint'" },
+  "devDependencies": { "typescript": "5.9.3", "@versefloo/config": "workspace:*" }
+}

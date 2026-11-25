@@ -1,0 +1,19 @@
+{
+  "name": "@versefloo/config",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./eslint": "./eslint.config.mjs",
+    "./tsconfig/base.json": "./tsconfig/base.json",
+    "./tsconfig/nextjs.json": "./tsconfig/nextjs.json"
+  },
+  "scripts": { "typecheck": "tsc --noEmit -p tsconfig.json", "lint": "eslint src" },
+  "devDependencies": {
+    "@eslint/eslintrc": "3.3.1",
+    "eslint": "9.39.5",
+    "eslint-config-next": "15.5.29",
+    "typescript": "5.9.3"
+  }
+}

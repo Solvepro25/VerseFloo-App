@@ -1,0 +1,78 @@
+{
+  "landing": {
+    "pages": [
+      { "name": "Homepage", "screens": [75, 76, 77], "route": "/" },
+      { "name": "Privacy policy", "screens": [78, 79, 80], "route": "/privacy" },
+      { "name": "Terms of service", "screens": [81, 82, 83], "route": "/terms" },
+      { "name": "Refund policy", "screens": [84, 85, 86], "route": "/refund" },
+      { "name": "Page not found", "screens": [87, 88, 89], "route": "not-found (any unknown path)" }
+    ]
+  },
+  "app": {
+    "auth": [
+      { "name": "Sign in", "screens": [18, 24], "route": "/sign-in" },
+      { "name": "Confirm email", "screens": [28, 3], "route": "/confirm-email" }
+    ],
+    "onboarding": [
+      { "name": "Set up", "screens": [12, 2], "route": "/setup" },
+      { "name": "Plan and payment", "screens": [36, 4], "route": "/plan" },
+      { "name": "Free trial started", "screens": [5, 8], "route": "/trial-started" },
+      { "name": "Trial ended", "screens": [6, 9], "route": "/trial-ended" },
+      { "name": "Payment result", "screens": [7, 10], "route": "/payment-result" }
+    ],
+    "console": [
+      { "name": "Console: first run and microphone", "screens": [39, 54], "route": "/console/first-run" },
+      { "name": "Live console", "screens": [0, 1], "route": "/console" },
+      { "name": "Live console during the trial", "screens": [48, 59], "route": "/console (subscription.status = trialing)" },
+      { "name": "Console: warnings and degraded modes", "screens": [46, 58], "route": "/console/status" },
+      { "name": "Audience link", "screens": [38, 53], "route": "/audience-link" },
+      { "name": "Audience screen: scripture", "screens": [47], "route": "/audience/scripture" },
+      { "name": "Audience screen: lyrics", "screens": [49], "route": "/audience/lyrics" },
+      { "name": "Audience screen: waiting", "screens": [51], "route": "/audience/waiting" }
+    ],
+    "library": [
+      { "name": "Song library", "screens": [11, 17], "route": "/songs" },
+      { "name": "Song detail", "screens": [31, 41], "route": "/songs/[id]" },
+      { "name": "My songs", "screens": [32, 42], "route": "/songs/mine" },
+      { "name": "Bible versions", "screens": [14, 15], "route": "/bible-versions" },
+      { "name": "Bible versions during the trial", "screens": [50, 60], "route": "/bible-versions (subscription.status = trialing)" },
+      { "name": "Service history", "screens": [37, 52], "route": "/history" }
+    ],
+    "account": [
+      { "name": "Usage and plan", "screens": [13, 29], "route": "/usage" },
+      { "name": "Settings", "screens": [27, 16], "route": "/settings" },
+      { "name": "Account and subscription states", "screens": [19, 33], "route": "/account/status" },
+      { "name": "Billing and receipts", "screens": [21, 34], "route": "/billing" },
+      { "name": "Switch device", "screens": [20, 25], "route": "/switch-device" },
+      { "name": "Switch not available", "screens": [22, 26], "route": "/switch-device/unavailable" },
+      { "name": "Terms update", "screens": [23, 35], "route": "/terms-update" },
+      { "name": "Export and delete data", "screens": [30, 40], "route": "/settings/data" }
+    ]
+  },
+  "admin": {
+    "auth": [
+      { "name": "Admin login", "screens": [43], "route": "/login" },
+      { "name": "Authenticator setup and recovery", "screens": [72], "route": "/login/authenticator" }
+    ],
+    "dashboard": [
+      { "name": "Overview", "screens": [44], "route": "/overview" },
+      { "name": "Users", "screens": [45], "route": "/users" },
+      { "name": "Payments", "screens": [55], "route": "/payments" },
+      { "name": "Plans and pricing", "screens": [56], "route": "/plans" },
+      { "name": "Coverage", "screens": [57], "route": "/coverage" },
+      { "name": "Bible translations", "screens": [61], "route": "/bible-translations" },
+      { "name": "Song catalogue", "screens": [62], "route": "/songs" },
+      { "name": "AI providers", "screens": [63], "route": "/ai-providers" },
+      { "name": "Support inbox", "screens": [64], "route": "/support" },
+      { "name": "Languages", "screens": [65], "route": "/languages" },
+      { "name": "Admin team", "screens": [66], "route": "/team" },
+      { "name": "Landing SEO", "screens": [67], "route": "/seo" },
+      { "name": "Legal pages", "screens": [68], "route": "/legal" },
+      { "name": "System health", "screens": [69], "route": "/health" },
+      { "name": "Takedown requests", "screens": [70], "route": "/takedowns" },
+      { "name": "Bible source (API)", "screens": [71], "route": "/bible-source" },
+      { "name": "Audit log", "screens": [73], "route": "/audit-log" },
+      { "name": "Payment override", "screens": [74], "route": "/payments/override" }
+    ]
+  }
+}

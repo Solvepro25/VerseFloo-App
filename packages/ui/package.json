@@ -1,0 +1,23 @@
+{
+  "name": "@versefloo/ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./icons": "./src/icons.tsx",
+    "./interactive": "./src/interactive.tsx"
+  },
+  "scripts": { "typecheck": "tsc --noEmit -p tsconfig.json", "lint": "eslint src" },
+  "peerDependencies": { "react": "^19.1.0", "react-dom": "^19.1.0" },
+  "dependencies": { "@versefloo/config": "workspace:*" },
+  "devDependencies": {
+    "@types/react": "19.1.17",
+    "@types/react-dom": "19.1.11",
+    "eslint": "9.39.5",
+    "react": "19.1.10",
+    "react-dom": "19.1.10",
+    "typescript": "5.9.3"
+  }
+}

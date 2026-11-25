@@ -1,0 +1,120 @@
+/*
+ * Base + component classes reproducing the design's shared class rules:
+ *   .w  root (font, color, page bg)        -> body
+ *   .c  card                               -> .vf-card
+ *   .p  pill                               -> .vf-pill
+ *   .n  nav item  (.a active)              -> .vf-nav / .vf-nav-active
+ *   .b  button    (.k dark/primary)        -> .vf-btn / .vf-btn-dark
+ *   .m  muted text                         -> .vf-muted
+ *   .t  title                              -> .vf-title
+ *   .f  field label + control              -> .vf-field
+ * They live in @layer components so Tailwind utilities (the design's inline styles) win.
+ */
+@layer base {
+  html {
+    /* the design renders with the browser default line-height, not Tailwind's 1.5 */
+    line-height: normal;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    color: var(--color-navy);
+    background: var(--color-page);
+    line-height: normal;
+  }
+  button, [role='button'] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: 0.6; }
+  :focus-visible { outline: 2px solid var(--color-maroon); outline-offset: 2px; }
+  .font-serif { font-family: Georgia, serif; }
+}
+
+@layer components {
+  .vf-card {
+    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: 16px;
+    padding: 20px;
+    box-sizing: border-box;
+  }
+  .vf-pill {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 999px;
+    padding: 3px 10px;
+  }
+  .vf-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-muted-2);
+    text-decoration: none;
+  }
+  .vf-nav:hover { background: var(--color-active); }
+  .vf-nav-active {
+    background: var(--color-active);
+    color: var(--color-navy);
+    font-weight: 600;
+  }
+  .vf-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid var(--color-input);
+    background: #fff;
+    font: 600 14px var(--font-sans);
+    color: var(--color-navy);
+    padding: 0 16px;
+    box-sizing: border-box;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .vf-btn-dark {
+    background: var(--color-navy);
+    color: #fff;
+    border-color: var(--color-navy);
+  }
+  .vf-muted { font-size: 12px; color: var(--color-muted); }
+  .vf-title { font-size: 14px; font-weight: 600; }
+  .vf-field { display: block; font-size: 12px; color: var(--color-muted); }
+  .vf-field input,
+  .vf-field textarea,
+  .vf-field select {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 4px;
+    border: 1px solid var(--color-input);
+    border-radius: 10px;
+    padding: 0 12px;
+    height: 40px;
+    background: #fff;
+    font: 400 14px var(--font-sans);
+    color: var(--color-navy);
+  }
+  .vf-field textarea { padding: 10px 12px; height: auto; resize: vertical; }
+  .vf-field [aria-invalid='true'] { border-color: var(--color-danger); }
+  .vf-field-error { display: block; margin-top: 4px; font-size: 12px; color: var(--color-danger); }
+
+  /* loading skeleton */
+  .vf-skeleton {
+    background: linear-gradient(90deg, var(--color-active) 0%, #fbf9f6 50%, var(--color-active) 100%);
+    background-size: 200% 100%;
+    animation: vf-shimmer 1.2s ease-in-out infinite;
+    border-radius: 8px;
+  }
+}
+
+@keyframes vf-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .vf-skeleton { animation: none; }
+}

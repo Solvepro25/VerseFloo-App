@@ -1,0 +1,24 @@
+{
+  "name": "@versefloo/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "reference": "node scripts/render-reference.mjs",
+    "compare": "node scripts/compare.mjs",
+    "test": "playwright test",
+    "test:landing": "playwright test --project=landing",
+    "test:app": "playwright test --project=app",
+    "test:admin": "playwright test --project=admin",
+    "typecheck": "tsc --noEmit",
+    "lint": "echo 'e2e: lint via typecheck'"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.10.2",
+    "@playwright/test": "1.48.2",
+    "@types/node": "22.19.1",
+    "pixelmatch": "6.0.0",
+    "pngjs": "7.0.0",
+    "typescript": "5.9.3"
+  }
+}

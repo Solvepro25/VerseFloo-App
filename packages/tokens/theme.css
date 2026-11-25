@@ -1,0 +1,52 @@
+/*
+ * VerseFloo design tokens for Tailwind CSS v4 (@theme).
+ * Every value is taken from the design source (counts in docs/AUDIT.md).
+ * Import after `@import "tailwindcss";` in each app's globals.css.
+ */
+@theme {
+  --font-sans: var(--font-jakarta), 'Plus Jakarta Sans', sans-serif;
+  --font-serif: Georgia, serif;
+
+  /* breakpoints: phone < 700 <= tablet < 1100 <= desktop. Admin drawer < 1000. */
+  --breakpoint-sm: 600px;
+  --breakpoint-md: 700px;
+  --breakpoint-lg: 1100px;
+  --breakpoint-xl: 1440px;
+
+  /* core palette */
+  --color-maroon: #7A1F2B;
+  --color-navy: #1B2340;
+  --color-deep: #14284B;
+  --color-page: #F7F5F1;
+  --color-line: #E7E2DA;
+  --color-input: #D9D3CA;
+  --color-active: #F3EFE9;
+  --color-success: #0B7A5E;
+  --color-muted: #5B6280;
+  --color-muted-2: #4A5170;
+  --color-subtle: #9AA1BA;
+  --color-mist: #C9CDDB;
+  --color-stone: #C9C4BB;
+
+  /* pill / status tints (background + matching text) */
+  --color-green-bg: #DDF0E8;
+  --color-green-fg: #0B4F3E;
+  --color-amber-bg: #F6E7C6;
+  --color-amber-fg: #5C3D06;
+  --color-red-bg: #F7D9D6;
+  --color-red-fg: #7A1A12;
+  --color-rose-bg: #F4DADD;
+  --color-rose-fg: #5A1520;
+  --color-blue-bg: #DCE6F5;
+  --color-blue-fg: #14284B;
+  --color-danger: #A32D2D;
+  --color-gold: #D9A21B;
+  --color-pink-200: #F2D5D9;
+  --color-pink-300: #F2B8BF;
+
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+}

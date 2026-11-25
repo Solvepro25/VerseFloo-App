@@ -1,0 +1,19 @@
+{
+  "name": "versefloo",
+  "private": true,
+  "packageManager": "pnpm@10.34.9",
+  "engines": { "node": ">=20.18" },
+  "scripts": {
+    "extract": "python scripts/extract.py && python scripts/icons.py && python scripts/audit.py",
+    "dev": "pnpm --parallel --filter \"./apps/*\" dev",
+    "dev:landing": "pnpm --filter @versefloo/landing dev",
+    "dev:app": "pnpm --filter @versefloo/app dev",
+    "dev:admin": "pnpm --filter @versefloo/admin dev",
+    "build": "pnpm --filter \"./apps/*\" build",
+    "start": "pnpm --parallel --filter \"./apps/*\" start",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "test": "pnpm --filter @versefloo/e2e test",
+    "test:reference": "pnpm --filter @versefloo/e2e reference"
+  }
+}

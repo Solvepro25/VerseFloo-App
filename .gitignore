@@ -1,0 +1,20 @@
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+.env
+.env.local
+.env.*.local
+next-env.d.ts
+# design source bundle (16 MB) is not committed; see README "Design source"
+design/source/*.html
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+tests/**/__screenshots__/actual/
+.DS_Store
+tests/reference/
+tests/compare/

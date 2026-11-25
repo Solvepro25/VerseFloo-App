@@ -1,0 +1,14 @@
+{
+  "_comment": "Homepage FAQ. Only the first answer exists in the design; the others are flagged placeholders for the owner to write (docs/PLACEHOLDERS.md). {brand} is replaced with the brand name.",
+  "items": [
+    {
+      "q": "How does {brand} work?",
+      "a": "Tap Speak now and {brand} listens through your microphone. It finds Bible references and songs and shows them on your church screen. You can always override it by hand."
+    },
+    { "q": "Which Bible versions are included?", "a": "[FAQ ANSWER: Bible versions]" },
+    { "q": "What if the internet drops?", "a": "[FAQ ANSWER: offline behaviour]" },
+    { "q": "Is my audio stored?", "a": "[FAQ ANSWER: audio storage]" },
+    { "q": "Can I use it on more than one device?", "a": "[FAQ ANSWER: devices]" },
+    { "q": "How do talk hours work?", "a": "[FAQ ANSWER: talk hours]" }
+  ]
+}

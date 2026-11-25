@@ -1,0 +1,812 @@
+[
+  {
+    "index": 0,
+    "name": "Live console, desktop",
+    "slug": "live-console-desktop",
+    "width": 1280,
+    "height": 800,
+    "uuid": "a58d7970-c27b-46f8-816e-ef7db94ab0f3",
+    "file": "screens/00-live-console-desktop.html"
+  },
+  {
+    "index": 1,
+    "name": "Live console, tablet",
+    "slug": "live-console-tablet",
+    "width": 820,
+    "height": 1100,
+    "uuid": "a51ea104-28fb-4890-af70-27edc302841f",
+    "file": "screens/01-live-console-tablet.html"
+  },
+  {
+    "index": 2,
+    "name": "Set up, tablet",
+    "slug": "set-up-tablet",
+    "width": 820,
+    "height": 1100,
+    "uuid": "541261c0-6b7b-4810-b9b8-c6e9239a9a50",
+    "file": "screens/02-set-up-tablet.html"
+  },
+  {
+    "index": 3,
+    "name": "Confirm email, tablet",
+    "slug": "confirm-email-tablet",
+    "width": 820,
+    "height": 1100,
+    "uuid": "15cb5903-8e63-4d4b-8799-43ec94efc59c",
+    "file": "screens/03-confirm-email-tablet.html"
+  },
+  {
+    "index": 4,
+    "name": "Plan and payment, tablet",
+    "slug": "plan-and-payment-tablet",
+    "width": 820,
+    "height": 1100,
+    "uuid": "c36437ae-81ab-4224-9474-f933bab3e18c",
+    "file": "screens/04-plan-and-payment-tablet.html"
+  },
+  {
+    "index": 5,
+    "name": "Free trial started, desktop",
+    "slug": "free-trial-started-desktop",
+    "width": 1280,
+    "height": 800,
+    "uuid": "7d0e7e1f-c00a-4f7f-850e-7a1670f19386",
+    "file": "screens/05-free-trial-started-desktop.html"
+  },
+  {
+    "index": 6,
+    "name": "Trial ended, desktop",
+    "slug": "trial-ended-desktop",
+    "width": 1280,
+    "height": 800,
+    "uuid": "14e38604-8961-4c92-a306-3e097371985c",
+    "file": "screens/06-trial-ended-desktop.html"
+  },
+  {
+    "index": 7,
+    "name": "Payment result, desktop",
+    "slug": "payment-result-desktop",
+    "width": 1280,
+    "height": 800,
+    "uuid": "81f4ef01-1f55-4011-b9ca-dafd853ede2a",
+    "file": "screens/07-payment-result-desktop.html"
+  },
+  {
+    "index": 8,
+    "name": "Free trial started, tablet",
+    "slug": "free-trial-started-tablet",
+    "width": 820,
+    "height": 1100,
+    "uuid": "52cac9f2-fe7e-438c-8e1a-5f443b473a57",
+    "file": "screens/08-free-trial-started-tablet.html"
+  },
+  {
+    "index": 9,
+    "name": "Trial ended, tablet",
+    "slug": "trial-ended-tablet",
+    "width": 820,
+    "height": 1100,
+    "uuid": "779d0190-327a-42cf-8d46-144efa6ce9bc",
+    "file": "screens/09-trial-ended-tablet.html"
+  },
+  {
+    "index": 10,
+    "name": "Payment result, tablet",
+    "slug": "payment-result-tablet",
+    "width": 820,
+    "height": 1100,
+    "uuid": "99582ccf-0ece-475f-9c0d-b002c3fe8dbc",
+    "file": "screens/10-payment-result-tablet.html"
+  },
+  {
+    "index": 11,
+    "name": "Song library, desktop",
+    "slug": "song-library-desktop",
+    "width": 1280,
+    "height": 800,
+    "uuid": "227d9fa9-ec03-4e42-85ea-4dc629c79bd6",
+    "file": "screens/11-song-library-desktop.html"
+  },
+  {
+    "index": 12,
+    "name": "Set up, first launch",
+    "slug": "set-up-first-launch",
+    "width": 1280,
+    "height": 797,
+    "uuid": "caad19bc-7da7-4904-adb0-78636b82a4bb",
+    "file": "screens/12-set-up-first-launch.html"
+  },
+  {
+    "index": 13,
+    "name": "Usage and plan, desktop",
+    "slug": "usage-and-plan-desktop",
+    "width": 1280,
+    "height": 800,
+    "uuid": "6631d2d1-acdb-4ac7-b335-384a64c008d4",
+    "file": "screens/13-usage-and-plan-desktop.html"
+  },
+  {
+    "index": 14,
+    "name": "Bible versions, desktop",
+    "slug": "bible-versions-desktop",
+    "width": 1280,
+    "height": 800,
+    "uuid": "c9a9f3ed-71de-44a2-beb6-cfc58c6d710e",
+    "file": "screens/14-bible-versions-desktop.html"
+  },
+  {
+    "index": 15,
+    "name": "Bible versions, tablet",
+    "slug": "bible-versions-tablet",
+    "width": 820,
+    "height": 1100,
+    "uuid": "246b811a-4989-4a69-b5bb-71d5489f76bf",
+    "file": "screens/15-bible-versions-tablet.html"
+  },
+  {
+    "index": 16,
+    "name": "Settings, tablet",
+    "slug": "settings-tablet",
+    "width": 820,
+    "height": 1100,
+    "uuid": "e99d5e2b-17c5-412f-b0f0-e0afe721724e",
+    "file": "screens/16-settings-tablet.html"
+  },
+  {
+    "index": 17,
+    "name": "Song library, tablet",
+    "slug": "song-library-tablet",
+    "width": 820,
+    "height": 1100,
+    "uuid": "233f25be-c3eb-4522-bb0f-f3f92e9a0cb8",
+    "file": "screens/17-song-library-tablet.html"
+  },
+  {
+    "index": 18,
+    "name": "Sign in, desktop",
+    "slug": "sign-in-desktop",
+    "width": 1280,
+    "height": 800,
+    "uuid": "9265770e-2168-4118-a689-f745a251bbc1",
+    "file": "screens/18-sign-in-desktop.html"
+  },
+  {
+    "index": 19,
+    "name": "Account and subscription states, desktop",
+    "slug": "account-and-subscription-states-desktop",
+    "width": 1280,
+    "height": 800,
+    "uuid": "ce47a299-a764-4357-a365-387c8bf865b9",
+    "file": "screens/19-account-and-subscription-states-desktop.html"
+  },
+  {
+    "index": 20,
+    "name": "Switch device, desktop",
+    "slug": "switch-device-desktop",
+    "width": 1280,
+    "height": 800,
+    "uuid": "5f6ce043-d761-4c86-9eac-e6787d242594",
+    "file": "screens/20-switch-device-desktop.html"
+  },
+  {
+    "index": 21,
+    "name": "Billing and receipts, desktop",
+    "slug": "billing-and-receipts-desktop",
+    "width": 1280,
+    "height": 800,
+    "uuid": "f6202d31-c327-44ee-aa12-b0fad8ad1e3a",
+    "file": "screens/21-billing-and-receipts-desktop.html"
+  },
+  {
+    "index": 22,
+    "name": "Switch not available, desktop",
+    "slug": "switch-not-available-desktop",
+    "width": 1280,
+    "height": 800,
+    "uuid": "42a82846-b78c-4046-84b1-06e0b4b76c09",
+    "file": "screens/22-switch-not-available-desktop.html"
+  },
+  {
+    "index": 23,
+    "name": "Terms update, desktop",
+    "slug": "terms-update-desktop",
+    "width": 1280,
+    "height": 800,
+    "uuid": "d066c5ca-2bc7-47d7-b31d-5377b81d379d",
+    "file": "screens/23-terms-update-desktop.html"
+  },
+  {
+    "index": 24,
+    "name": "Sign in, tablet",
+    "slug": "sign-in-tablet",
+    "width": 820,
+    "height": 1100,
+    "uuid": "9a238ac6-cd59-4c9c-a6be-cf3811e25501",
+    "file": "screens/24-sign-in-tablet.html"
+  },
+  {
+    "index": 25,
+    "name": "Switch device, tablet",
+    "slug": "switch-device-tablet",
+    "width": 820,
+    "height": 1100,
+    "uuid": "210c1dc0-6a79-4c5d-8f9e-eef0b92d8307",
+    "file": "screens/25-switch-device-tablet.html"
+  },
+  {
+    "index": 26,
+    "name": "Switch not available, tablet",
+    "slug": "switch-not-available-tablet",
+    "width": 820,
+    "height": 1100,
+    "uuid": "5d7f70d9-a544-4757-b4a1-c9b0787d228f",
+    "file": "screens/26-switch-not-available-tablet.html"
+  },
+  {
+    "index": 27,
+    "name": "Settings, desktop",
+    "slug": "settings-desktop",
+    "width": 1280,
+    "height": 800,
+    "uuid": "0cf4e6db-ab93-47b5-8c5b-b8abf31b1bf3",
+    "file": "screens/27-settings-desktop.html"
+  },
+  {
+    "index": 28,
+    "name": "Confirm email, desktop",
+    "slug": "confirm-email-desktop",
+    "width": 1280,
+    "height": 800,
+    "uuid": "48afa675-e5e3-46da-b25c-c3ccf25cdfce",
+    "file": "screens/28-confirm-email-desktop.html"
+  },
+  {
+    "index": 29,
+    "name": "Usage and plan, tablet",
+    "slug": "usage-and-plan-tablet",
+    "width": 820,
+    "height": 1100,
+    "uuid": "25ddb73a-94b0-4ede-a3fd-6209e7d9497e",
+    "file": "screens/29-usage-and-plan-tablet.html"
+  },
+  {
+    "index": 30,
+    "name": "Export and delete data, desktop",
+    "slug": "export-and-delete-data-desktop",
+    "width": 1280,
+    "height": 800,
+    "uuid": "1e92c8c1-b468-4597-988f-4aa906b10021",
+    "file": "screens/30-export-and-delete-data-desktop.html"
+  },
+  {
+    "index": 31,
+    "name": "Song detail, desktop",
+    "slug": "song-detail-desktop",
+    "width": 1280,
+    "height": 800,
+    "uuid": "4f436b1f-92d7-4490-b658-38610d29bb7b",
+    "file": "screens/31-song-detail-desktop.html"
+  },
+  {
+    "index": 32,
+    "name": "My songs, desktop",
+    "slug": "my-songs-desktop",
+    "width": 1280,
+    "height": 800,
+    "uuid": "dae3a9d9-cd85-4161-9ab0-860d81395f70",
+    "file": "screens/32-my-songs-desktop.html"
+  },
+  {
+    "index": 33,
+    "name": "Account and subscription states, tablet",
+    "slug": "account-and-subscription-states-tablet",
+    "width": 820,
+    "height": 1100,
+    "uuid": "e2f91d89-4ae7-4e08-8c15-e879216a752b",
+    "file": "screens/33-account-and-subscription-states-tablet.html"
+  },
+  {
+    "index": 34,
+    "name": "Billing and receipts, tablet",
+    "slug": "billing-and-receipts-tablet",
+    "width": 820,
+    "height": 1100,
+    "uuid": "6ca0308d-8ed3-499b-a427-cccbb5544f38",
+    "file": "screens/34-billing-and-receipts-tablet.html"
+  },
+  {
+    "index": 35,
+    "name": "Terms update, tablet",
+    "slug": "terms-update-tablet",
+    "width": 820,
+    "height": 1100,
+    "uuid": "fc0571a1-c869-4179-8a48-5a171171353a",
+    "file": "screens/35-terms-update-tablet.html"
+  },
+  {
+    "index": 36,
+    "name": "Plan and payment, desktop",
+    "slug": "plan-and-payment-desktop",
+    "width": 1280,
+    "height": 800,
+    "uuid": "87c804ac-2a7c-4d6b-9bd6-dbab96a9babc",
+    "file": "screens/36-plan-and-payment-desktop.html"
+  },
+  {
+    "index": 37,
+    "name": "Service history, desktop",
+    "slug": "service-history-desktop",
+    "width": 1280,
+    "height": 800,
+    "uuid": "8cc4885d-2d06-4cbd-8cfa-bd78eb1bc10e",
+    "file": "screens/37-service-history-desktop.html"
+  },
+  {
+    "index": 38,
+    "name": "Audience link, desktop",
+    "slug": "audience-link-desktop",
+    "width": 1280,
+    "height": 800,
+    "uuid": "a9be704f-7e05-4e83-8e00-546c5dc4a3a3",
+    "file": "screens/38-audience-link-desktop.html"
+  },
+  {
+    "index": 39,
+    "name": "Console: first run and microphone, desktop",
+    "slug": "console-first-run-and-microphone-desktop",
+    "width": 1280,
+    "height": 800,
+    "uuid": "8ff006c6-c7a4-4496-b882-360a901d080f",
+    "file": "screens/39-console-first-run-and-microphone-desktop.html"
+  },
+  {
+    "index": 40,
+    "name": "Export and delete data, tablet",
+    "slug": "export-and-delete-data-tablet",
+    "width": 820,
+    "height": 1100,
+    "uuid": "d506736f-b24b-48f5-8003-8ccb58840405",
+    "file": "screens/40-export-and-delete-data-tablet.html"
+  },
+  {
+    "index": 41,
+    "name": "Song detail, tablet",
+    "slug": "song-detail-tablet",
+    "width": 820,
+    "height": 1100,
+    "uuid": "288905e9-d024-48d6-a0e0-ce4703ac62a7",
+    "file": "screens/41-song-detail-tablet.html"
+  },
+  {
+    "index": 42,
+    "name": "My songs, tablet",
+    "slug": "my-songs-tablet",
+    "width": 820,
+    "height": 1100,
+    "uuid": "c584a118-8fa3-4195-b4f6-a079b4e504d3",
+    "file": "screens/42-my-songs-tablet.html"
+  },
+  {
+    "index": 43,
+    "name": "Admin login",
+    "slug": "admin-login",
+    "width": 1280,
+    "height": 800,
+    "uuid": "69e7cad8-c84f-42cd-bd69-7652feb636f6",
+    "file": "screens/43-admin-login.html"
+  },
+  {
+    "index": 44,
+    "name": "Admin: Overview",
+    "slug": "admin-overview",
+    "width": 1280,
+    "height": 800,
+    "uuid": "e9a7b82c-06ca-4140-a2af-4c15d87be1cc",
+    "file": "screens/44-admin-overview.html"
+  },
+  {
+    "index": 45,
+    "name": "Admin: Users",
+    "slug": "admin-users",
+    "width": 1280,
+    "height": 800,
+    "uuid": "07e707fd-2482-4989-806e-62af9707e2dd",
+    "file": "screens/45-admin-users.html"
+  },
+  {
+    "index": 46,
+    "name": "Console: warnings and degraded modes, desktop",
+    "slug": "console-warnings-and-degraded-modes-desktop",
+    "width": 1280,
+    "height": 800,
+    "uuid": "59cf5c43-dd2e-4b90-91e1-b2317b1cbd25",
+    "file": "screens/46-console-warnings-and-degraded-modes-desktop.html"
+  },
+  {
+    "index": 47,
+    "name": "Audience screen: scripture",
+    "slug": "audience-screen-scripture",
+    "width": 1280,
+    "height": 720,
+    "uuid": "af5d2b69-2d01-416a-a9dd-5323a39fad5d",
+    "file": "screens/47-audience-screen-scripture.html"
+  },
+  {
+    "index": 48,
+    "name": "Live console during the trial, desktop",
+    "slug": "live-console-during-the-trial-desktop",
+    "width": 1280,
+    "height": 800,
+    "uuid": "0094861c-1e6f-46ea-99ac-df9d5226bbc4",
+    "file": "screens/48-live-console-during-the-trial-desktop.html"
+  },
+  {
+    "index": 49,
+    "name": "Audience screen: lyrics",
+    "slug": "audience-screen-lyrics",
+    "width": 1280,
+    "height": 720,
+    "uuid": "a7a116b1-f803-4ad3-aac8-5d7b3d220a18",
+    "file": "screens/49-audience-screen-lyrics.html"
+  },
+  {
+    "index": 50,
+    "name": "Bible versions during the trial, desktop",
+    "slug": "bible-versions-during-the-trial-desktop",
+    "width": 1280,
+    "height": 800,
+    "uuid": "6ca540db-ba19-4b88-b93f-5f35d201eb8e",
+    "file": "screens/50-bible-versions-during-the-trial-desktop.html"
+  },
+  {
+    "index": 51,
+    "name": "Audience screen: waiting",
+    "slug": "audience-screen-waiting",
+    "width": 1280,
+    "height": 720,
+    "uuid": "e136fad8-1829-4b45-b17b-6c5cbb64e43b",
+    "file": "screens/51-audience-screen-waiting.html"
+  },
+  {
+    "index": 52,
+    "name": "Service history, tablet",
+    "slug": "service-history-tablet",
+    "width": 820,
+    "height": 1100,
+    "uuid": "9a923764-45fa-49e0-a2c5-5c4db021898b",
+    "file": "screens/52-service-history-tablet.html"
+  },
+  {
+    "index": 53,
+    "name": "Audience link, tablet",
+    "slug": "audience-link-tablet",
+    "width": 820,
+    "height": 1100,
+    "uuid": "51b37afd-77bf-430a-bf82-65cf46b8fd41",
+    "file": "screens/53-audience-link-tablet.html"
+  },
+  {
+    "index": 54,
+    "name": "Console: first run and microphone, tablet",
+    "slug": "console-first-run-and-microphone-tablet",
+    "width": 820,
+    "height": 1100,
+    "uuid": "b4a38b93-27b8-4c59-8bca-afe0382808ee",
+    "file": "screens/54-console-first-run-and-microphone-tablet.html"
+  },
+  {
+    "index": 55,
+    "name": "Admin: Payments",
+    "slug": "admin-payments",
+    "width": 1280,
+    "height": 800,
+    "uuid": "daa39ccc-c03d-4223-a024-243ad9780a5f",
+    "file": "screens/55-admin-payments.html"
+  },
+  {
+    "index": 56,
+    "name": "Admin: Plans and pricing",
+    "slug": "admin-plans-and-pricing",
+    "width": 1280,
+    "height": 800,
+    "uuid": "7e2410e3-3a1b-4117-93d7-2e15cb6bcd33",
+    "file": "screens/56-admin-plans-and-pricing.html"
+  },
+  {
+    "index": 57,
+    "name": "Admin: Coverage",
+    "slug": "admin-coverage",
+    "width": 1280,
+    "height": 800,
+    "uuid": "47ce4701-2ee1-4fcc-bcce-2c8604364195",
+    "file": "screens/57-admin-coverage.html"
+  },
+  {
+    "index": 58,
+    "name": "Console: warnings and degraded modes, tablet",
+    "slug": "console-warnings-and-degraded-modes-tablet",
+    "width": 820,
+    "height": 1100,
+    "uuid": "747a203a-b90f-4a28-b589-595c7744aee7",
+    "file": "screens/58-console-warnings-and-degraded-modes-tablet.html"
+  },
+  {
+    "index": 59,
+    "name": "Live console during the trial, tablet",
+    "slug": "live-console-during-the-trial-tablet",
+    "width": 820,
+    "height": 1100,
+    "uuid": "036333e1-698a-451b-bdd6-29e85008c56a",
+    "file": "screens/59-live-console-during-the-trial-tablet.html"
+  },
+  {
+    "index": 60,
+    "name": "Bible versions during the trial, tablet",
+    "slug": "bible-versions-during-the-trial-tablet",
+    "width": 820,
+    "height": 1100,
+    "uuid": "9f9d4295-bd50-4b37-b55a-51779464157c",
+    "file": "screens/60-bible-versions-during-the-trial-tablet.html"
+  },
+  {
+    "index": 61,
+    "name": "Admin: Bible translations",
+    "slug": "admin-bible-translations",
+    "width": 1280,
+    "height": 800,
+    "uuid": "6e3af534-64ce-4984-96e4-c048521b485a",
+    "file": "screens/61-admin-bible-translations.html"
+  },
+  {
+    "index": 62,
+    "name": "Admin: Song catalogue",
+    "slug": "admin-song-catalogue",
+    "width": 1280,
+    "height": 800,
+    "uuid": "c56a9bd1-0680-44f1-93af-cc693fc1d9cb",
+    "file": "screens/62-admin-song-catalogue.html"
+  },
+  {
+    "index": 63,
+    "name": "Admin: AI providers",
+    "slug": "admin-ai-providers",
+    "width": 1280,
+    "height": 800,
+    "uuid": "da574cc1-40d9-4d77-a6aa-2498a7fcb69b",
+    "file": "screens/63-admin-ai-providers.html"
+  },
+  {
+    "index": 64,
+    "name": "Admin: Support inbox",
+    "slug": "admin-support-inbox",
+    "width": 1280,
+    "height": 800,
+    "uuid": "29ccfc56-c105-4bd1-b9fd-a578a4a82dd0",
+    "file": "screens/64-admin-support-inbox.html"
+  },
+  {
+    "index": 65,
+    "name": "Admin: Languages",
+    "slug": "admin-languages",
+    "width": 1280,
+    "height": 800,
+    "uuid": "b0e6ccca-1107-4038-9a6a-3a8d59a3661a",
+    "file": "screens/65-admin-languages.html"
+  },
+  {
+    "index": 66,
+    "name": "Admin: Admin team",
+    "slug": "admin-admin-team",
+    "width": 1280,
+    "height": 800,
+    "uuid": "24a9737a-f824-40a3-a1f7-59afbc0389b8",
+    "file": "screens/66-admin-admin-team.html"
+  },
+  {
+    "index": 67,
+    "name": "Admin: Landing SEO",
+    "slug": "admin-landing-seo",
+    "width": 1280,
+    "height": 800,
+    "uuid": "fe03fa76-2c44-47d5-aa76-ce95e66368fb",
+    "file": "screens/67-admin-landing-seo.html"
+  },
+  {
+    "index": 68,
+    "name": "Admin: Legal pages",
+    "slug": "admin-legal-pages",
+    "width": 1280,
+    "height": 800,
+    "uuid": "4021f9b0-e906-4831-a106-b3e4ac4f9432",
+    "file": "screens/68-admin-legal-pages.html"
+  },
+  {
+    "index": 69,
+    "name": "Admin: System health",
+    "slug": "admin-system-health",
+    "width": 1280,
+    "height": 800,
+    "uuid": "8fa584ec-c68c-4980-8933-b914ae45c072",
+    "file": "screens/69-admin-system-health.html"
+  },
+  {
+    "index": 70,
+    "name": "Admin: Takedown requests",
+    "slug": "admin-takedown-requests",
+    "width": 1280,
+    "height": 800,
+    "uuid": "0c35d478-f476-4aa6-b4d9-b95628845739",
+    "file": "screens/70-admin-takedown-requests.html"
+  },
+  {
+    "index": 71,
+    "name": "Admin: Bible source (API)",
+    "slug": "admin-bible-source-api",
+    "width": 1280,
+    "height": 800,
+    "uuid": "995ca0b1-231b-461c-b21e-075ef6171e90",
+    "file": "screens/71-admin-bible-source-api.html"
+  },
+  {
+    "index": 72,
+    "name": "Admin: authenticator setup and recovery",
+    "slug": "admin-authenticator-setup-and-recovery",
+    "width": 1280,
+    "height": 800,
+    "uuid": "d0e866b0-f426-4cc5-b689-52e93f6981db",
+    "file": "screens/72-admin-authenticator-setup-and-recovery.html"
+  },
+  {
+    "index": 73,
+    "name": "Admin: Audit log",
+    "slug": "admin-audit-log",
+    "width": 1280,
+    "height": 800,
+    "uuid": "75e3a37b-a25a-47d2-902d-bc2cf1d34488",
+    "file": "screens/73-admin-audit-log.html"
+  },
+  {
+    "index": 74,
+    "name": "Admin: payment override",
+    "slug": "admin-payment-override",
+    "width": 1280,
+    "height": 800,
+    "uuid": "457662fa-8acd-476e-9dcf-3358b8212b7d",
+    "file": "screens/74-admin-payment-override.html"
+  },
+  {
+    "index": 75,
+    "name": "Homepage, desktop",
+    "slug": "homepage-desktop",
+    "width": 1280,
+    "height": 5828,
+    "uuid": "759a0b7a-b8a9-43a4-9d71-90d2b693b8fc",
+    "file": "screens/75-homepage-desktop.html"
+  },
+  {
+    "index": 76,
+    "name": "Homepage, tablet",
+    "slug": "homepage-tablet",
+    "width": 820,
+    "height": 6922,
+    "uuid": "106a6bf8-938c-4322-afb1-a35c00da7cec",
+    "file": "screens/76-homepage-tablet.html"
+  },
+  {
+    "index": 77,
+    "name": "Homepage, mobile",
+    "slug": "homepage-mobile",
+    "width": 390,
+    "height": 8000,
+    "uuid": "fc3d7be4-3c7c-4f2a-bb04-a45740843836",
+    "file": "screens/77-homepage-mobile.html"
+  },
+  {
+    "index": 78,
+    "name": "Privacy policy, desktop",
+    "slug": "privacy-policy-desktop",
+    "width": 1280,
+    "height": 2402,
+    "uuid": "1286693f-0536-4018-ad05-a9ab198532e8",
+    "file": "screens/78-privacy-policy-desktop.html"
+  },
+  {
+    "index": 79,
+    "name": "Privacy policy, tablet",
+    "slug": "privacy-policy-tablet",
+    "width": 820,
+    "height": 2798,
+    "uuid": "e3f8423d-3092-4f65-b8fc-9461c26be307",
+    "file": "screens/79-privacy-policy-tablet.html"
+  },
+  {
+    "index": 80,
+    "name": "Privacy policy, mobile",
+    "slug": "privacy-policy-mobile",
+    "width": 390,
+    "height": 3422,
+    "uuid": "940b81fb-b179-422b-935b-d3f828f22598",
+    "file": "screens/80-privacy-policy-mobile.html"
+  },
+  {
+    "index": 81,
+    "name": "Terms of service, desktop",
+    "slug": "terms-of-service-desktop",
+    "width": 1280,
+    "height": 2402,
+    "uuid": "94cb0f13-01f3-4a91-bb7c-2ddd9cc077aa",
+    "file": "screens/81-terms-of-service-desktop.html"
+  },
+  {
+    "index": 82,
+    "name": "Terms of service, tablet",
+    "slug": "terms-of-service-tablet",
+    "width": 820,
+    "height": 2798,
+    "uuid": "a5ac5b00-77d6-45d9-b64f-dae9f9e3d16a",
+    "file": "screens/82-terms-of-service-tablet.html"
+  },
+  {
+    "index": 83,
+    "name": "Terms of service, mobile",
+    "slug": "terms-of-service-mobile",
+    "width": 390,
+    "height": 3422,
+    "uuid": "4ee6bd98-f2f7-4c73-be60-5483e49db949",
+    "file": "screens/83-terms-of-service-mobile.html"
+  },
+  {
+    "index": 84,
+    "name": "Refund policy, desktop",
+    "slug": "refund-policy-desktop",
+    "width": 1280,
+    "height": 2066,
+    "uuid": "ed690ed7-7aad-4787-927d-ba9cca280da0",
+    "file": "screens/84-refund-policy-desktop.html"
+  },
+  {
+    "index": 85,
+    "name": "Refund policy, tablet",
+    "slug": "refund-policy-tablet",
+    "width": 820,
+    "height": 2446,
+    "uuid": "59b6ecda-31f6-484e-9377-e4c3ac8722a2",
+    "file": "screens/85-refund-policy-tablet.html"
+  },
+  {
+    "index": 86,
+    "name": "Refund policy, mobile",
+    "slug": "refund-policy-mobile",
+    "width": 390,
+    "height": 2902,
+    "uuid": "0f84e7fc-58ca-4464-85e9-ae7e78eb5298",
+    "file": "screens/86-refund-policy-mobile.html"
+  },
+  {
+    "index": 87,
+    "name": "Page not found, desktop",
+    "slug": "page-not-found-desktop",
+    "width": 1280,
+    "height": 972,
+    "uuid": "4236fc8a-6ec1-4297-88c5-85e24f221368",
+    "file": "screens/87-page-not-found-desktop.html"
+  },
+  {
+    "index": 88,
+    "name": "Page not found, tablet",
+    "slug": "page-not-found-tablet",
+    "width": 820,
+    "height": 1132,
+    "uuid": "14c731ce-4579-4973-87a7-40f672b5ddd5",
+    "file": "screens/88-page-not-found-tablet.html"
+  },
+  {
+    "index": 89,
+    "name": "Page not found, mobile",
+    "slug": "page-not-found-mobile",
+    "width": 390,
+    "height": 1204,
+    "uuid": "c02d7448-d520-4196-8932-38ce2ba84fe5",
+    "file": "screens/89-page-not-found-mobile.html"
+  }
+]
