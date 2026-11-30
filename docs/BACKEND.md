@@ -1,4 +1,6 @@
-# Backend contract
+# Backend contract (superseded)
+
+> Superseded by `API.md` (generated from the versefloo-api OpenAPI document). Kept for history: this is the contract the frontends were first built against. Paths changed as listed in `DECISIONS.md` D5.
 
 The three frontends talk to one HTTP API at `NEXT_PUBLIC_API_URL`. Every request and response body is defined as a Zod schema in `packages/api-types` (`app.ts`, `admin.ts`, `support.ts`, `common.ts`). The typed client is `apiRequest()` in `packages/api-types/src/client.ts`: the frontends validate every response with these schemas, so the backend should import the same package or mirror it exactly.
 
