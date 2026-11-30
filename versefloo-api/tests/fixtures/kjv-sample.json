@@ -1,0 +1,59 @@
+{
+  "info": {
+    "translation": "King James Version",
+    "abbreviation": "KJV",
+    "language": "English",
+    "copyright": "Public Domain",
+    "url": "test fixture (partial; public-domain KJV text)",
+    "fetch_date": "2026-11-26"
+  },
+  "books": [
+    {
+      "name": "Genesis",
+      "chapters": [
+        {
+          "number": 1,
+          "verses": [
+            { "number": 1, "text": "In the beginning God created the heaven and the earth." },
+            { "number": 2, "text": "And the earth was without form, and void; and darkness was upon the face of the deep. And the Spirit of God moved upon the face of the waters." }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Psalms",
+      "chapters": [
+        {
+          "number": 23,
+          "verses": [
+            { "number": 1, "text": "The LORD is my shepherd; I shall not want." },
+            { "number": 2, "text": "He maketh me to lie down in green pastures: he leadeth me beside the still waters." }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "John",
+      "chapters": [
+        {
+          "number": 3,
+          "verses": [
+            { "number": 16, "text": "For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life." },
+            { "number": 17, "text": "For God sent not his Son into the world to condemn the world; but that the world through him might be saved." }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Romans",
+      "chapters": [
+        {
+          "number": 8,
+          "verses": [
+            { "number": 28, "text": "And we know that all things work together for good to them that love God, to them who are the called according to his purpose." }
+          ]
+        }
+      ]
+    }
+  ]
+}

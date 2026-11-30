@@ -1,0 +1,40 @@
+# Local stack: PostgreSQL, Redis, API and worker. Copy .env.example to .env first.
+#   docker compose up -d db redis
+#   docker compose run --rm api npx prisma migrate deploy && docker compose run --rm api node dist/../node_modules/.bin/tsx prisma/seed.ts
+#   docker compose up api worker
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: versefloo
+      POSTGRES_PASSWORD: versefloo_local_only
+      POSTGRES_DB: versefloo
+    ports: ['5432:5432']
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ['CMD-SHELL', 'pg_isready -U versefloo'], interval: 5s, retries: 10 }
+  redis:
+    image: redis:7-alpine
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
+    ports: ['6379:6379']
+    volumes: [redisdata:/data]
+  api:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://versefloo:versefloo_local_only@db:5432/versefloo?schema=public
+      REDIS_URL: redis://redis:6379
+    ports: ['4000:4000']
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_started }
+  worker:
+    build: .
+    command: ['node', 'dist/worker.js']
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://versefloo:versefloo_local_only@db:5432/versefloo?schema=public
+      REDIS_URL: redis://redis:6379
+    depends_on: [api]
+volumes:
+  pgdata: {}
+  redisdata: {}

@@ -1,0 +1,8 @@
+{
+  "description": "Replay fixture for the live pipeline harness. Each line is what the mock speech provider 'hears' after N audio chunks. Not real audio; no transcript is ever stored.",
+  "lines": [
+    "Good morning church, please be seated",
+    "please turn with me to John 3:16",
+    "the psalmist wrote in Psalm 23:1 that we lack nothing"
+  ]
+}

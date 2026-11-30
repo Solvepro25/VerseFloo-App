@@ -1,0 +1,1023 @@
+// VerseFloo data model. PostgreSQL 15+.
+// Conventions: money is integer minor units (e.g. cents), all timestamps are UTC (timestamptz),
+// no table stores audio or transcripts (ServiceSession/ServiceEvent keep metadata only).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────── Enums ───────────────────────────────
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum SubscriptionState {
+  TRIAL
+  ACTIVE
+  GRACE
+  EXPIRED
+  PAUSED
+  CANCELLED_PENDING_END
+}
+
+enum BillingInterval {
+  MONTHLY
+  ANNUAL
+}
+
+enum PlanStatus {
+  DRAFT
+  ACTIVE
+  RETIRED
+}
+
+enum OtpPurpose {
+  SIGNUP
+  LOGIN
+  DEVICE_SWITCH
+  ACCOUNT_DELETION
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  ABANDONED
+  REFUNDED
+}
+
+enum PaymentKind {
+  CHECKOUT
+  RENEWAL
+  CHANGE_PLAN
+  UPDATE_PAYMENT
+}
+
+enum AdminRole {
+  SUPER
+  SUPPORT
+}
+
+enum AdminStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum BibleSource {
+  LOCAL
+  API_BIBLE
+}
+
+enum RightsStatus {
+  PUBLIC_DOMAIN
+  LICENSED
+  LICENCE_MISSING
+}
+
+enum BibleVersionStatus {
+  DRAFT
+  IMPORTING
+  PENDING_APPROVAL
+  ACTIVE
+  DISABLED
+}
+
+enum SongRights {
+  PUBLIC_DOMAIN
+  LICENSED
+  COMMUNITY
+}
+
+enum SongStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  REMOVED
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+  DISMISSED
+}
+
+enum TakedownStatus {
+  OPEN
+  REMOVED
+  REJECTED
+}
+
+enum TriggerType {
+  AUTO
+  MANUAL
+  SUGGESTION_ACCEPTED
+}
+
+enum ServiceEventKind {
+  SCRIPTURE
+  SONG
+  CLEAR
+  FAILOVER
+  WARNING
+}
+
+enum SupportStatus {
+  NEW
+  HANDLED
+}
+
+enum ExportStatus {
+  PENDING
+  READY
+  FAILED
+  EXPIRED
+}
+
+enum DeletionStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+enum LegalType {
+  PRIVACY
+  TERMS
+  REFUND
+}
+
+enum LegalVersionState {
+  DRAFT
+  PUBLISHED
+  SUPERSEDED
+}
+
+enum EmergencyStatus {
+  PENDING
+  COMPLETED
+  CANCELLED
+}
+
+enum SwitchKind {
+  SELF_SERVICE
+  EMERGENCY
+  ADMIN_RESET
+  FIRST_REGISTRATION
+}
+
+enum ErrorState {
+  OPEN
+  RETRIED
+  RESOLVED
+}
+
+enum ActorType {
+  ADMIN
+  USER
+  SYSTEM
+}
+
+// ─────────────────────────────── Identity ───────────────────────────────
+
+model User {
+  id                   String     @id @default(cuid())
+  /// Public account reference shown in the app and on receipts (VF-XXXXXX).
+  reference            String     @unique
+  email                String     @unique
+  churchName           String
+  city                 String
+  country              String
+  presentationLanguage String     @default("English")
+  defaultBibleCode     String     @default("KJV")
+  musicLicenceNo       String?
+  status               UserStatus @default(ACTIVE)
+  suspendedReason      String?
+  termsVersion         Int?
+  audienceTheme        String     @default("classic")
+  microphoneId         String?
+  autoShow             Boolean    @default(true)
+  createdAt            DateTime   @default(now()) @db.Timestamptz(3)
+  lastActiveAt         DateTime?  @db.Timestamptz(3)
+  deletedAt            DateTime?  @db.Timestamptz(3)
+
+  subscription     Subscription?
+  devices          Device[]
+  sessions         Session[]
+  switchLogs       DeviceSwitchLog[]
+  emergencySwitch  EmergencySwitchRequest[]
+  payments         Payment[]
+  receipts         Receipt[]
+  usage            UsageLedger[]
+  usageAdjustments UsageAdjustment[]
+  bibleVersions    UserBibleVersion[]
+  songSet          UserSong[]
+  contributions    Song[]                   @relation("SongContributor")
+  reports          SongReport[]
+  serviceSessions  ServiceSession[]
+  audienceLink     AudienceLink?
+  supportMessages  SupportMessage[]
+  exports          DataExport[]
+  deletionRequests DeletionRequest[]
+  termsAcceptances UserTermsAcceptance[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model EmailOtp {
+  id          String     @id @default(cuid())
+  email       String
+  purpose     OtpPurpose
+  /// HMAC-SHA256 of the code; the raw code is never stored.
+  codeHash    String
+  attempts    Int        @default(0)
+  maxAttempts Int        @default(5)
+  expiresAt   DateTime   @db.Timestamptz(3)
+  lastSentAt  DateTime   @default(now()) @db.Timestamptz(3)
+  consumedAt  DateTime?  @db.Timestamptz(3)
+  /// Signup details held until the code is verified (no account exists before that).
+  payload     Json?
+  userId      String?
+  ipHash      String?
+  createdAt   DateTime   @default(now()) @db.Timestamptz(3)
+
+  @@index([email, purpose, createdAt])
+  @@index([expiresAt])
+}
+
+model Device {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// SHA-256 of the client device ID + user agent family.
+  fingerprintHash String
+  label           String
+  userAgent       String?
+  active          Boolean   @default(false)
+  registeredAt    DateTime  @default(now()) @db.Timestamptz(3)
+  lastSeenAt      DateTime  @default(now()) @db.Timestamptz(3)
+  revokedAt       DateTime? @db.Timestamptz(3)
+  sessions        Session[]
+
+  @@unique([userId, fingerprintHash])
+  @@index([userId, active])
+}
+
+model Session {
+  id               String    @id @default(cuid())
+  userId           String
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deviceId         String?
+  device           Device?   @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+  /// SHA-256 of the access token (cookie vf_session).
+  tokenHash        String    @unique
+  /// SHA-256 of the refresh token (cookie vf_refresh). Rotated on every refresh.
+  refreshTokenHash String    @unique
+  /// True when signed in on a device that is not the account's active device (only device-switch routes allowed).
+  pendingDevice    Boolean   @default(false)
+  expiresAt        DateTime  @db.Timestamptz(3)
+  refreshExpiresAt DateTime  @db.Timestamptz(3)
+  revokedAt        DateTime? @db.Timestamptz(3)
+  revokedReason    String?
+  ipHash           String?
+  userAgent        String?
+  createdAt        DateTime  @default(now()) @db.Timestamptz(3)
+  lastUsedAt       DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([userId, revokedAt])
+  @@index([refreshExpiresAt])
+}
+
+model DeviceSwitchLog {
+  id           String     @id @default(cuid())
+  userId       String
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fromDeviceId String?
+  toDeviceId   String?
+  kind         SwitchKind
+  createdAt    DateTime   @default(now()) @db.Timestamptz(3)
+
+  @@index([userId, createdAt])
+}
+
+model EmergencySwitchRequest {
+  id              String          @id @default(cuid())
+  userId          String
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deviceId        String
+  /// SHA-256 of the confirmation token emailed to the owner.
+  tokenHash       String          @unique
+  status          EmergencyStatus @default(PENDING)
+  requestedAt     DateTime        @default(now()) @db.Timestamptz(3)
+  executeAfter    DateTime        @db.Timestamptz(3)
+  confirmedAt     DateTime?       @db.Timestamptz(3)
+  cancelledAt     DateTime?       @db.Timestamptz(3)
+  completedAt     DateTime?       @db.Timestamptz(3)
+
+  @@index([userId, status])
+}
+
+model AdminUser {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  name          String
+  role          AdminRole
+  status        AdminStatus    @default(ACTIVE)
+  passwordHash  String
+  /// AES-256-GCM encrypted TOTP secret; null until enrolment is confirmed.
+  totpSecretEnc String?
+  /// Secret generated during enrolment, before the first code confirms it.
+  totpPendingEnc String?
+  failedLogins  Int            @default(0)
+  lockedUntil   DateTime?      @db.Timestamptz(3)
+  lastActiveAt  DateTime?      @db.Timestamptz(3)
+  createdAt     DateTime       @default(now()) @db.Timestamptz(3)
+  recoveryCodes AdminRecoveryCode[]
+  sessions      AdminSession[]
+  invitesSent   AdminInvite[]  @relation("InvitedBy")
+}
+
+model AdminRecoveryCode {
+  id       String    @id @default(cuid())
+  adminId  String
+  admin    AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  codeHash String
+  usedAt   DateTime? @db.Timestamptz(3)
+
+  @@index([adminId])
+}
+
+model AdminInvite {
+  id          String    @id @default(cuid())
+  email       String
+  role        AdminRole
+  tokenHash   String    @unique
+  invitedById String
+  invitedBy   AdminUser @relation("InvitedBy", fields: [invitedById], references: [id])
+  expiresAt   DateTime  @db.Timestamptz(3)
+  acceptedAt  DateTime? @db.Timestamptz(3)
+  revokedAt   DateTime? @db.Timestamptz(3)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([email])
+}
+
+model AdminSession {
+  id           String    @id @default(cuid())
+  adminId      String
+  admin        AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  tokenHash    String    @unique
+  /// False until the TOTP step (or enrolment) is complete; only enrolment routes are allowed.
+  totpVerified Boolean   @default(false)
+  expiresAt    DateTime  @db.Timestamptz(3)
+  revokedAt    DateTime? @db.Timestamptz(3)
+  ipHash       String?
+  userAgent    String?
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+  lastUsedAt   DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([adminId, revokedAt])
+}
+
+// ─────────────────────────────── Billing ───────────────────────────────
+
+model Plan {
+  id                String             @id @default(cuid())
+  /// STARTER | GROWTH | MINISTRY
+  code              String             @unique
+  name              String
+  status            PlanStatus         @default(DRAFT)
+  sortOrder         Int                @default(0)
+  /// Monthly talk-time allowance in minutes.
+  talkMinutes       Int
+  /// Maximum Bible versions in use; null means all available versions.
+  bibleVersionLimit Int?
+  features          String[]
+  popular           Boolean            @default(false)
+  createdAt         DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime           @updatedAt @db.Timestamptz(3)
+  prices            PlanPrice[]
+  bibleVersions     PlanBibleVersion[]
+  subscriptions     Subscription[]
+  history           PricingHistory[]
+}
+
+/// A price for one plan and interval, effective from a date. No row = no price (checkout is refused).
+model PlanPrice {
+  id            String          @id @default(cuid())
+  planId        String
+  plan          Plan            @relation(fields: [planId], references: [id], onDelete: Cascade)
+  interval      BillingInterval
+  amountMinor   Int
+  currency      String
+  effectiveFrom DateTime        @db.Timestamptz(3)
+  published     Boolean         @default(false)
+  createdById   String?
+  createdAt     DateTime        @default(now()) @db.Timestamptz(3)
+
+  @@index([planId, interval, effectiveFrom])
+}
+
+model PlanBibleVersion {
+  planId         String
+  plan           Plan         @relation(fields: [planId], references: [id], onDelete: Cascade)
+  bibleVersionId String
+  bibleVersion   BibleVersion @relation(fields: [bibleVersionId], references: [id], onDelete: Cascade)
+
+  @@id([planId, bibleVersionId])
+}
+
+/// Single-row platform settings for billing, devices and the trial (id = "default").
+model PricingSettings {
+  id                   String   @id @default("default")
+  currency             String   @default("USD")
+  /// Annual price default = 12 monthly prices minus this many months (default two free months).
+  annualMonthsFree     Int      @default(2)
+  renewalReminderDays  Int      @default(7)
+  graceDays            Int      @default(7)
+  switchesPerYear      Int      @default(6)
+  switchCooldownDays   Int      @default(30)
+  emergencyDelayHours  Int      @default(24)
+  trialEnabled         Boolean  @default(true)
+  trialDays            Int      @default(7)
+  trialMinutes         Int      @default(60)
+  trialVersionCodes    String[] @default(["KJV"])
+  trialStartsPerDay    Int      @default(200)
+  updatedAt            DateTime @updatedAt @db.Timestamptz(3)
+  updatedById          String?
+}
+
+model PricingHistory {
+  id            String    @id @default(cuid())
+  planId        String?
+  plan          Plan?     @relation(fields: [planId], references: [id], onDelete: SetNull)
+  change        String
+  before        Json?
+  after         Json?
+  effectiveFrom DateTime? @db.Timestamptz(3)
+  adminId       String
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([planId, createdAt])
+}
+
+model Subscription {
+  id                   String            @id @default(cuid())
+  userId               String            @unique
+  user                 User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planId               String?
+  plan                 Plan?             @relation(fields: [planId], references: [id])
+  state                SubscriptionState
+  interval             BillingInterval   @default(MONTHLY)
+  /// Agreed price at purchase; never rewritten by later price changes.
+  priceMinor           Int?
+  currency             String?
+  trialStartedAt       DateTime?         @db.Timestamptz(3)
+  trialEndsAt          DateTime?         @db.Timestamptz(3)
+  currentPeriodStart   DateTime?         @db.Timestamptz(3)
+  currentPeriodEnd     DateTime?         @db.Timestamptz(3)
+  graceUntil           DateTime?         @db.Timestamptz(3)
+  pausedAt             DateTime?         @db.Timestamptz(3)
+  pendingPlanId        String?
+  pendingInterval      BillingInterval?
+  /// AES-256-GCM encrypted Paystack authorization code for renewals.
+  authorizationEnc     String?
+  cardBrand            String?
+  cardLast4            String?
+  paystackCustomerCode String?
+  createdAt            DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt            DateTime          @updatedAt @db.Timestamptz(3)
+
+  @@index([state, currentPeriodEnd])
+  @@index([state, trialEndsAt])
+}
+
+model Payment {
+  id             String        @id @default(cuid())
+  reference      String        @unique
+  userId         String?
+  user           User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  planCode       String
+  interval       BillingInterval
+  kind           PaymentKind   @default(CHECKOUT)
+  amountMinor    Int
+  currency       String
+  /// Plan, price and allowance as agreed at checkout.
+  priceSnapshot  Json
+  status         PaymentStatus @default(PENDING)
+  providerRef    String?
+  channel        String?
+  paidAt         DateTime?     @db.Timestamptz(3)
+  verifiedAt     DateTime?     @db.Timestamptz(3)
+  verifiedBy     String?
+  failureReason  String?
+  refundStatus   String?
+  refundedAt     DateTime?     @db.Timestamptz(3)
+  overrideReason String?
+  overrideById   String?
+  createdAt      DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime      @updatedAt @db.Timestamptz(3)
+  receipt        Receipt?
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+model WebhookEvent {
+  id             String    @id @default(cuid())
+  provider       String
+  /// Idempotency key: provider event id, or a hash of event + reference.
+  eventKey       String    @unique
+  event          String
+  reference      String?
+  signatureValid Boolean
+  processedAt    DateTime? @db.Timestamptz(3)
+  error          String?
+  createdAt      DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@index([processedAt])
+}
+
+model Receipt {
+  id         String   @id @default(cuid())
+  number     String   @unique
+  paymentId  String   @unique
+  payment    Payment  @relation(fields: [paymentId], references: [id])
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  storageKey String?
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+}
+
+model UsageLedger {
+  id               String          @id @default(cuid())
+  userId           String
+  user             User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  serviceSessionId String?         @unique
+  serviceSession   ServiceSession? @relation(fields: [serviceSessionId], references: [id], onDelete: SetNull)
+  seconds          Int
+  occurredAt       DateTime        @default(now()) @db.Timestamptz(3)
+
+  @@index([userId, occurredAt])
+}
+
+model UsageAdjustment {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Positive = extra seconds granted for the current cycle.
+  seconds    Int
+  reason     String
+  adminId    String?
+  cycleStart DateTime @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([userId, cycleStart])
+}
+
+// ─────────────────────────────── Bible ───────────────────────────────
+
+model BibleVersion {
+  id               String             @id @default(cuid())
+  code             String             @unique
+  name             String
+  language         String
+  source           BibleSource
+  apiTranslationId String?
+  rightsStatus     RightsStatus       @default(LICENCE_MISSING)
+  licenceType      String?
+  licenceDetails   String?
+  status           BibleVersionStatus @default(DRAFT)
+  importVersion    String?
+  importedAt       DateTime?          @db.Timestamptz(3)
+  importReport     Json?
+  cachePolicy      String             @default("refresh-14d")
+  refreshDays      Int                @default(14)
+  attribution      String             @default("")
+  verseCount       Int                @default(0)
+  sortOrder        Int                @default(0)
+  approvedById     String?
+  approvedAt       DateTime?          @db.Timestamptz(3)
+  createdAt        DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime           @updatedAt @db.Timestamptz(3)
+  books            BibleBook[]
+  verses           BibleVerse[]
+  cache            BiblePassageCache[]
+  plans            PlanBibleVersion[]
+  users            UserBibleVersion[]
+}
+
+model BibleBook {
+  id           String       @id @default(cuid())
+  versionId    String
+  version      BibleVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  /// USFM/OSIS-style code, e.g. JHN.
+  code         String
+  name         String
+  ordinal      Int
+  chapterCount Int
+  verses       BibleVerse[]
+
+  @@unique([versionId, code])
+}
+
+model BibleVerse {
+  id        Int          @id @default(autoincrement())
+  versionId String
+  version   BibleVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  bookId    String
+  book      BibleBook    @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  chapter   Int
+  verse     Int
+  text      String
+
+  @@unique([versionId, bookId, chapter, verse])
+  @@index([versionId, bookId, chapter])
+}
+
+model BiblePassageCache {
+  id        String       @id @default(cuid())
+  versionId String
+  version   BibleVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  passageId String
+  reference String
+  content   String
+  copyright String
+  fumsToken String?
+  fetchedAt DateTime     @default(now()) @db.Timestamptz(3)
+  expiresAt DateTime     @db.Timestamptz(3)
+
+  @@unique([versionId, passageId])
+  @@index([expiresAt])
+}
+
+model UserBibleVersion {
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  versionId String
+  version   BibleVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  addedAt   DateTime     @default(now()) @db.Timestamptz(3)
+
+  @@id([userId, versionId])
+}
+
+// ─────────────────────────────── Songs ───────────────────────────────
+
+model Song {
+  id                 String         @id @default(cuid())
+  title              String         @db.VarChar(160)
+  author             String         @db.VarChar(160)
+  /// Attribution (songwriter, copyright owner, organisation). Plain text, never HTML. Not permission.
+  credits            String?        @db.VarChar(300)
+  language           String         @db.VarChar(40)
+  rights             SongRights
+  status             SongStatus     @default(PENDING)
+  contributorId      String?
+  contributor        User?          @relation("SongContributor", fields: [contributorId], references: [id], onDelete: SetNull)
+  /// Rights attestation: separate from credits; required for approval.
+  rightsAttested     Boolean        @default(false)
+  rightsAttestedAt   DateTime?      @db.Timestamptz(3)
+  rightsStatement    String?        @db.VarChar(500)
+  permissionSource   String?        @db.VarChar(1000)
+  /// Show credits on the audience screen (licence condition).
+  displayCredits     Boolean        @default(false)
+  rejectionReason    String?        @db.VarChar(500)
+  usageCount         Int            @default(0)
+  revision           Int            @default(1)
+  moderatedById      String?
+  moderatedAt        DateTime?      @db.Timestamptz(3)
+  createdAt          DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime       @updatedAt @db.Timestamptz(3)
+  stanzas            SongStanza[]
+  inSets             UserSong[]
+  reports            SongReport[]
+  takedowns          TakedownRequest[]
+  moderation         SongModeration[]
+
+  @@index([status, rights])
+  @@index([language])
+  @@index([contributorId])
+}
+
+model SongStanza {
+  id      String @id @default(cuid())
+  songId  String
+  song    Song   @relation(fields: [songId], references: [id], onDelete: Cascade)
+  ordinal Int
+  label   String @db.VarChar(40)
+  text    String
+
+  @@unique([songId, ordinal])
+}
+
+/// A song in a church's set ("My songs").
+model UserSong {
+  userId  String
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  songId  String
+  song    Song     @relation(fields: [songId], references: [id], onDelete: Cascade)
+  addedAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@id([userId, songId])
+}
+
+/// Moderation decisions with the evidence the moderator saw (title, author, credits, rights declaration).
+model SongModeration {
+  id        String   @id @default(cuid())
+  songId    String
+  song      Song     @relation(fields: [songId], references: [id], onDelete: Cascade)
+  adminId   String
+  decision  String
+  reason    String?
+  evidence  Json
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([songId])
+}
+
+model SongReport {
+  id        String       @id @default(cuid())
+  songId    String
+  song      Song         @relation(fields: [songId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  reason    String
+  details   String?      @db.VarChar(2000)
+  status    ReportStatus @default(OPEN)
+  createdAt DateTime     @default(now()) @db.Timestamptz(3)
+
+  @@index([songId, status])
+}
+
+model TakedownRequest {
+  id              String         @id @default(cuid())
+  songId          String?
+  song            Song?          @relation(fields: [songId], references: [id], onDelete: SetNull)
+  title           String
+  author          String
+  credits         String?
+  language        String
+  rights          String
+  contributor     String?
+  usageCount      Int            @default(0)
+  requesterName   String
+  requesterEmail  String
+  summary         String
+  request         String
+  status          TakedownStatus @default(OPEN)
+  rejectionReason String?
+  notes           String?
+  decidedById     String?
+  decidedAt       DateTime?      @db.Timestamptz(3)
+  createdAt       DateTime       @default(now()) @db.Timestamptz(3)
+
+  @@index([status])
+}
+
+// ─────────────────────────────── Live ───────────────────────────────
+
+/// Metadata only. There is deliberately no transcript or audio column.
+model ServiceSession {
+  id              String         @id @default(cuid())
+  userId          String
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deviceId        String?
+  startedAt       DateTime       @default(now()) @db.Timestamptz(3)
+  endedAt         DateTime?      @db.Timestamptz(3)
+  durationSeconds Int            @default(0)
+  language        String
+  mode            String         @default("auto")
+  sttProvider     String
+  failovers       Int            @default(0)
+  endReason       String?
+  metrics         Json?
+  events          ServiceEvent[]
+  usage           UsageLedger?
+
+  @@index([userId, startedAt])
+}
+
+model ServiceEvent {
+  id          String           @id @default(cuid())
+  sessionId   String
+  session     ServiceSession   @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  at          DateTime         @default(now()) @db.Timestamptz(3)
+  kind        ServiceEventKind
+  trigger     TriggerType?
+  reference   String?
+  bibleCode   String?
+  songId      String?
+  songTitle   String?
+  stanzaIndex Int?
+  confidence  Float?
+  latencyMs   Int?
+
+  @@index([sessionId, at])
+}
+
+model AudienceLink {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// SHA-256 of the high-entropy token, used for lookups.
+  tokenHash String   @unique
+  /// AES-256-GCM encrypted token so the owner can see the link again.
+  tokenEnc  String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  rotatedAt DateTime @default(now()) @db.Timestamptz(3)
+}
+
+// ─────────────────────────────── Platform ───────────────────────────────
+
+model ProviderConfig {
+  /// SPEECH_PRIMARY | SPEECH_FALLBACK | REASONING | BIBLE_API
+  slot          String    @id
+  provider      String
+  modelId       String?
+  enabled       Boolean   @default(true)
+  /// AES-256-GCM encrypted API key. Never returned by the API.
+  secretEnc     String?
+  secretLast4   String?
+  settings      Json?
+  health        String    @default("unknown")
+  lastCheckedAt DateTime? @db.Timestamptz(3)
+  lastLatencyMs Int?
+  lastError     String?
+  updatedById   String?
+  updatedAt     DateTime  @updatedAt @db.Timestamptz(3)
+}
+
+/// Single row (id = "default").
+model AiThresholds {
+  id                  String   @id @default("default")
+  autoShow            Float    @default(0.85)
+  suggest             Float    @default(0.6)
+  songLock            Float    @default(0.75)
+  failoverLatencyMs   Int      @default(4000)
+  failoverErrorCount  Int      @default(3)
+  reasoningBudgetPerHour Int   @default(120)
+  updatedById         String?
+  updatedAt           DateTime @updatedAt @db.Timestamptz(3)
+}
+
+model LanguageSupport {
+  code          String    @id
+  name          String
+  isDefault     Boolean   @default(false)
+  geminiStatus  String    @default("unverified")
+  deepgramStatus String   @default("unverified")
+  testStatus    String    @default("not-run")
+  enabled       Boolean   @default(false)
+  evaluatedAt   DateTime? @db.Timestamptz(3)
+}
+
+model SystemMetric {
+  id    String   @id @default(cuid())
+  name  String
+  value Float
+  tags  Json?
+  at    DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([name, at])
+}
+
+model SystemError {
+  id           String     @id @default(cuid())
+  source       String
+  code         String
+  message      String
+  state        ErrorState @default(OPEN)
+  count        Int        @default(1)
+  firstSeen    DateTime   @default(now()) @db.Timestamptz(3)
+  lastSeen     DateTime   @default(now()) @db.Timestamptz(3)
+  resolvedById String?
+  resolvedAt   DateTime?  @db.Timestamptz(3)
+
+  @@unique([source, code])
+  @@index([state, lastSeen])
+}
+
+model SupportMessage {
+  id          String        @id @default(cuid())
+  userId      String?
+  user        User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  source      String        @default("contact")
+  name        String
+  email       String
+  message     String
+  status      SupportStatus @default(NEW)
+  replies     Json          @default("[]")
+  handledById String?
+  handledAt   DateTime?     @db.Timestamptz(3)
+  createdAt   DateTime      @default(now()) @db.Timestamptz(3)
+
+  @@index([status, createdAt])
+}
+
+model DataExport {
+  id          String       @id @default(cuid())
+  userId      String
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status      ExportStatus @default(PENDING)
+  storageKey  String?
+  error       String?
+  requestedAt DateTime     @default(now()) @db.Timestamptz(3)
+  completedAt DateTime?    @db.Timestamptz(3)
+  expiresAt   DateTime?    @db.Timestamptz(3)
+
+  @@index([userId, requestedAt])
+  @@index([status, expiresAt])
+}
+
+model DeletionRequest {
+  id          String         @id @default(cuid())
+  userId      String
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status      DeletionStatus @default(PENDING)
+  requestedAt DateTime       @default(now()) @db.Timestamptz(3)
+  completedAt DateTime?      @db.Timestamptz(3)
+  report      Json?
+}
+
+/// Append-only. UPDATE and DELETE are rejected by a trigger (see migration). hash = SHA-256(prevHash + canonical entry).
+model AuditLog {
+  id          BigInt    @id @default(autoincrement())
+  at          DateTime  @default(now()) @db.Timestamptz(3)
+  actorType   ActorType
+  actorId     String?
+  actorLabel  String
+  action      String
+  targetType  String
+  targetId    String?
+  before      Json?
+  after       Json?
+  ipHash      String?
+  requestId   String?
+  prevHash    String
+  hash        String    @unique
+
+  @@index([at])
+  @@index([action])
+  @@index([actorId])
+  @@index([targetType, targetId])
+}
+
+model LegalDocument {
+  id       String         @id @default(cuid())
+  type     LegalType      @unique
+  title    String
+  versions LegalVersion[]
+}
+
+model LegalVersion {
+  id            String            @id @default(cuid())
+  documentId    String
+  document      LegalDocument     @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  version       Int
+  body          String
+  state         LegalVersionState @default(DRAFT)
+  changes       String[]
+  effectiveDate DateTime          @db.Timestamptz(3)
+  emailUsers    Boolean           @default(false)
+  askToAccept   Boolean           @default(false)
+  publishedAt   DateTime?         @db.Timestamptz(3)
+  publishedById String?
+  createdAt     DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime          @updatedAt @db.Timestamptz(3)
+  acceptances   UserTermsAcceptance[]
+
+  @@unique([documentId, version])
+}
+
+model UserTermsAcceptance {
+  id             String       @id @default(cuid())
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  legalVersionId String
+  legalVersion   LegalVersion @relation(fields: [legalVersionId], references: [id])
+  acceptedAt     DateTime     @default(now()) @db.Timestamptz(3)
+  ipHash         String?
+
+  @@unique([userId, legalVersionId])
+}
+
+/// Single row (id = "default").
+model LandingSeo {
+  id              String   @id @default("default")
+  title           String
+  description     String
+  canonical       String
+  verificationTag String   @default("")
+  analyticsId     String   @default("")
+  indexable       Boolean  @default(true)
+  ogImageKey      String?
+  updatedById     String?
+  updatedAt       DateTime @updatedAt @db.Timestamptz(3)
+}
