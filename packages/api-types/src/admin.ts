@@ -16,13 +16,15 @@ export const Staff = z.object({
   role: StaffRole,
   twoFactor: z.enum(['enabled', 'pending']),
   lastActive: z.string(),
+  status: z.enum(['active', 'disabled', 'invited']).optional(),
 });
 export type Staff = z.infer<typeof Staff>;
 
 /* ───────────── Auth ───────────── */
 
 export const TotpCode = z.string().transform((s) => s.replace(/\s+/g, '')).pipe(z.string().regex(/^\d{6}$/, 'Enter the 6-digit code from your authenticator'));
-export const AdminLoginRequest = z.object({ email: Email, password: z.string().min(1, 'Enter your password'), code: TotpCode });
+/** The code is required once an authenticator is set up; on the very first sign-in it is left empty and enrolment follows. */
+export const AdminLoginRequest = z.object({ email: Email, password: z.string().min(1, 'Enter your password'), code: z.union([z.literal(''), TotpCode]).optional() });
 export type AdminLoginRequest = z.input<typeof AdminLoginRequest>;
 export const RecoveryLoginRequest = z.object({
   email: Email,
@@ -101,6 +103,7 @@ export type PaymentOverrideRequest = z.infer<typeof PaymentOverrideRequest>;
 
 /* ───────────── Plans, coverage, content ───────────── */
 
+/** Prices are major-unit strings edited in admin ("" = no price: the plan cannot be bought). */
 export const PlanConfig = z.object({
   id: z.string(),
   name: z.string(),
@@ -110,7 +113,19 @@ export const PlanConfig = z.object({
   monthly: z.string(),
   annual: z.string(),
   currency: z.string(),
+  published: z.boolean().optional(),
+  effectiveFrom: z.string().optional(),
+  monthlyEffectiveFrom: z.string().nullable().optional(),
+  annualEffectiveFrom: z.string().nullable().optional(),
+  scheduled: z
+    .object({ monthly: z.object({ amount: z.string(), effectiveFrom: z.string() }).nullable(), annual: z.object({ amount: z.string(), effectiveFrom: z.string() }).nullable() })
+    .optional(),
+  suggestedAnnual: z.string().nullable().optional(),
+  features: z.array(z.string()).optional(),
+  popular: z.boolean().optional(),
 });
+export const PricingHistoryEntry = z.object({ id: z.string(), at: z.string(), plan: z.string().nullable(), change: z.string(), before: z.unknown(), after: z.unknown(), effectiveFrom: z.string().nullable(), admin: z.string() });
+export type PricingHistoryEntry = z.infer<typeof PricingHistoryEntry>;
 export const PricingSettings = z.object({
   plans: z.array(PlanConfig),
   billing: z.object({ annualMonthsFree: z.string(), reminders: z.string(), graceDays: z.string() }),
@@ -139,11 +154,22 @@ export type Translation = z.infer<typeof Translation>;
 export const SongReview = z.object({
   id: z.string(),
   title: z.string(),
+  author: z.string().optional(),
+  /** Attribution entered by the contributor. Credits are not permission. */
+  credits: z.string().nullable().optional(),
   language: z.string(),
   submittedBy: z.string(),
+  contributorEmail: z.string().nullable().optional(),
   submittedAt: z.string(),
   reports: z.number().int(),
-  status: z.enum(['pending', 'reported']),
+  takedowns: z.number().int().optional(),
+  status: z.enum(['pending', 'reported', 'approved', 'rejected', 'removed']),
+  rightsDeclared: z.boolean().optional(),
+  rightsStatement: z.string().nullable().optional(),
+  permissionSource: z.string().nullable().optional(),
+  rights: z.enum(['public-domain', 'licensed', 'community']).optional(),
+  revision: z.number().int().optional(),
+  canApprove: z.boolean().optional(),
   lyrics: z.string(),
   checks: z.array(z.object({ label: z.string(), ok: z.boolean() })),
 });
@@ -163,11 +189,20 @@ export const Takedown = z.object({
 });
 export type Takedown = z.infer<typeof Takedown>;
 
-export const ProviderSlot = z.object({ enabled: z.boolean(), health: z.enum(['healthy', 'degraded', 'down']), primary: z.string(), fallback: z.string(), modelId: z.string() });
+export const ProviderSlot = z.object({
+  enabled: z.boolean(),
+  health: z.enum(['healthy', 'degraded', 'down', 'unknown']),
+  primary: z.string(),
+  fallback: z.string(),
+  modelId: z.string(),
+  fallbackModelId: z.string().optional(),
+  keyLast4: z.string().nullable().optional(),
+  keySource: z.string().optional(),
+});
 export const ProviderSettings = z.object({
   speech: ProviderSlot,
   reasoning: ProviderSlot,
-  thresholds: z.object({ autoShow: z.number(), suggest: z.number(), songLock: z.number() }),
+  thresholds: z.object({ autoShow: z.number(), suggest: z.number(), songLock: z.number(), failoverLatencyMs: z.number().optional(), reasoningBudgetPerHour: z.number().optional() }),
   usage: z.array(z.object({ service: z.string(), calls: z.string(), errors: z.string() })),
   options: z.object({ speech: z.array(z.string()), reasoning: z.array(z.string()) }),
 });
@@ -178,6 +213,7 @@ export type SupportMessage = z.infer<typeof SupportMessage>;
 
 export const LanguageRow = z.object({
   name: z.string(),
+  code: z.string().optional(),
   isDefault: z.boolean(),
   gemini: z.enum(['listed', 'unverified', 'not-listed']),
   deepgram: z.enum(['listed', 'unverified', 'not-listed']),
@@ -213,7 +249,7 @@ export type LegalDraft = z.infer<typeof LegalDraft>;
 export const Health = z.object({
   services: z.array(z.object({ name: z.string(), state: z.enum(['healthy', 'degraded', 'down']), detail: z.string() })),
   latency: z.object({ scripture: z.array(z.number()), lyrics: z.array(z.number()) }),
-  errors: z.array(z.object({ time: z.string(), error: z.string(), state: z.enum(['retried', 'open', 'resolved']) })),
+  errors: z.array(z.object({ id: z.string().optional(), time: z.string(), error: z.string(), state: z.enum(['retried', 'open', 'resolved']) })),
 });
 export type Health = z.infer<typeof Health>;
 

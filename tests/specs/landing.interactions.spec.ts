@@ -68,10 +68,12 @@ test.describe('landing: pricing and FAQ', () => {
     await page.goto('/#pricing');
     const group = page.getByRole('radiogroup', { name: 'Billing period' });
     await expect(group.getByRole('radio', { name: 'Monthly' })).toHaveAttribute('aria-checked', 'true');
-    await expect(page.getByText('$29.99')).toBeVisible();
+    // prices come only from the database (GET /v1/public/plans); demo mode has none, so none is invented
+    await expect(page.getByText('$29.99')).toHaveCount(0);
+    await expect(page.getByText('Price not available yet').first()).toBeVisible();
     await group.getByRole('radio', { name: /Annual/ }).click();
     await expect(group.getByRole('radio', { name: /Annual/ })).toHaveAttribute('aria-checked', 'true');
-    await expect(page.getByText('per year').first()).toBeVisible();
+    await expect(page.getByText('Price not available yet').first()).toBeVisible(); // no annual price either until an admin sets one
     await group.getByRole('radio', { name: /Annual/ }).press('ArrowLeft');
     await expect(group.getByRole('radio', { name: 'Monthly' })).toHaveAttribute('aria-checked', 'true');
   });
@@ -162,7 +164,8 @@ test.describe('landing: SEO', () => {
     expect(await (await request.get('/robots.txt')).text()).toContain('Sitemap:');
     const og = await request.get('/opengraph-image');
     expect(og.headers()['content-type']).toContain('image/png');
-    // no service worker on the landing site
-    expect((await request.get('/sw.js')).status()).toBe(404);
+    // installable PWA: manifest and a versioned service worker
+    expect((await request.get('/sw.js')).status()).toBe(200);
+    expect((await request.get('/manifest.webmanifest')).status()).toBe(200);
   });
 });

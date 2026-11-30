@@ -37,7 +37,7 @@ function KeyField({ slot }: { slot: 'speech' | 'reasoning' }) {
   );
 }
 
-const healthPill = { healthy: <Pill tone="green">Healthy</Pill>, degraded: <Pill tone="amber">Slow</Pill>, down: <Pill tone="red">Down</Pill> };
+const healthPill = { healthy: <Pill tone="green">Healthy</Pill>, degraded: <Pill tone="amber">Slow</Pill>, down: <Pill tone="red">Down</Pill>, unknown: <Pill tone="neutral">Not tested</Pill> };
 
 export function ProvidersPage() {
   const { data, isLoading } = useQuery({ queryKey: ['providers'], queryFn: adminService.providers });
@@ -49,7 +49,7 @@ export function ProvidersPage() {
   const test = useAdminWrite(() => adminService.testProviders(), { success: 'Connection test finished.' });
   if (isLoading || !form) return <PageSkeleton cards={4} />;
   const slot = (k: 'speech' | 'reasoning', patch: Partial<ProviderSettings['speech']>) => setForm({ ...form, [k]: { ...form[k], ...patch } });
-  const threshold = (k: keyof ProviderSettings['thresholds'], label: string) => (
+  const threshold = (k: 'autoShow' | 'suggest' | 'songLock', label: string) => (
     <label className="vf-field mb-[14px]">
       <div className="flex justify-between">
         <span>{label}</span>

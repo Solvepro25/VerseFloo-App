@@ -41,7 +41,7 @@ function Failed() {
   return (
     <StateCard tone="red" icon={<IconClose size={26} />} title="Your payment did not go through" className="flex-1">
       <p className="vf-muted mb-[18px] mt-[8px] text-[14px]">
-        Google Pay may not be available on this device, or the card was declined. You have not been charged.
+        The payment did not go through, or the card was declined. You have not been charged.
       </p>
       <ButtonLink href="/plan" variant="dark" size="lg" block>
         Try again
@@ -69,7 +69,7 @@ export function PaymentResult() {
     return (
       <Row all>
         <Confirming reference="VF-8F2K41" />
-        <Confirmed label="Starter, monthly · $29.99" nextRenewal="Dec 7" />
+        <Confirmed label="Starter, monthly · [demo amount]" nextRenewal="Dec 7" />
         <Failed />
       </Row>
     );

@@ -1,5 +1,7 @@
 'use client';
 
+import { PRICE_UNAVAILABLE } from '@versefloo/config';
+
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { PlanId, type Billing } from '@versefloo/api-types';
@@ -45,6 +47,7 @@ export function PlanCheckout() {
   const { start, error, busy } = useCheckout();
   const p = plans?.find((x) => x.id === plan);
   const price = p ? priceOf(p, billing) : '…';
+  const unavailable = Boolean(p) && !price;
 
   return (
     <div className="flex w-full flex-col gap-[24px] lg:-mt-[20px] lg:w-auto lg:flex-row lg:items-start lg:gap-[48px]">
@@ -66,20 +69,20 @@ export function PlanCheckout() {
         <Row label="Songs" value="Shared library" />
         <div className="mt-[10px] flex items-baseline justify-between border-t border-line pt-[14px]">
           <span className="text-[15px] font-semibold">Total today</span>
-          <span className="text-[28px] font-bold">{price}</span>
+          <span className={unavailable ? 'text-[15px] font-semibold text-muted-2' : 'text-[28px] font-bold'}>{price ?? PRICE_UNAVAILABLE}</span>
         </div>
         <button
           type="button"
           onClick={() => void start(plan, billing)}
-          disabled={busy || !p}
+          disabled={busy || !p || unavailable}
           aria-busy={busy || undefined}
           className="mt-[18px] flex h-[52px] w-full items-center justify-center gap-[10px] rounded-[26px] border-0 bg-black font-[inherit] text-[16px] font-medium text-white"
         >
           <IconCard size={20} />
-          {busy ? 'Opening Google Pay…' : 'Pay with Google Pay'}
+          {busy ? 'Opening secure checkout…' : unavailable ? 'Not available yet' : 'Continue to secure payment'}
         </button>
         <MutationError error={error} action="Starting payment" />
-        <div className="vf-muted mt-[14px] text-center">Secured by Paystack. Works with Visa and Mastercard cards saved to Google Pay.</div>
+        <div className="vf-muted mt-[14px] text-center">Secured by Paystack. Pay by card; Google Pay is offered at checkout when your device and card support it.</div>
         <div className="vf-muted mt-[8px] text-center">
           Google Pay appears when your device and card support it. Renews every {billing === 'monthly' ? 'month' : 'year'}. Cancel anytime.
         </div>

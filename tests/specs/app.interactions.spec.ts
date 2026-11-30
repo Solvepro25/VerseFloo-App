@@ -52,8 +52,9 @@ test.describe('app: plans and payment', () => {
     await expect(page.getByText('Growth, monthly')).toBeVisible();
     await page.getByRole('radio', { name: /Annual/ }).click();
     await expect(page.getByText('Growth, annual')).toBeVisible();
-    await page.getByRole('button', { name: /Pay with Google Pay/ }).click();
-    await expect(page.getByText('Not connected to backend', { exact: true })).toBeVisible();
+    // no price in demo mode: the plan cannot be bought and nothing pretends to be Google Pay
+    await expect(page.getByRole('button', { name: /Pay with Google Pay/ })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Not available yet' })).toBeDisabled();
   });
 
   test('payment result without a reference shows the failure card, with all states in review mode', async ({ page }) => {
@@ -177,9 +178,12 @@ test.describe('app: library', () => {
     await page.goto('/songs');
     await page.getByRole('button', { name: 'Submit for review' }).click();
     await expect(page.getByText('Enter the song title')).toBeVisible();
+    await expect(page.getByText('Enter the author')).toBeVisible();
     await expect(page.getByText('Confirm you have the right to share these lyrics')).toBeVisible();
     await page.getByLabel('Title', { exact: true }).fill('Nothing but the Blood');
+    await page.getByLabel('Author', { exact: true }).fill('Robert Lowry');
     await page.getByLabel('Lyrics', { exact: true }).fill('What can wash away my sin?\nNothing but the blood of Jesus');
+    await page.getByLabel('Credits', { exact: true }).fill('Public domain (Robert Lowry, 1876)');
     await page.getByRole('checkbox', { name: /right to share/ }).check();
     await page.getByRole('button', { name: 'Submit for review' }).click();
     await expect(page.getByText('Not connected to backend', { exact: true })).toBeVisible();

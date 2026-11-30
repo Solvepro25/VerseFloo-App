@@ -1,6 +1,7 @@
 'use client';
 
 import { AudienceMessage } from '@versefloo/api-types';
+import { useMocks, wsUrl } from '@versefloo/config';
 
 /**
  * Audience screen sync. The console publishes what is on screen; projector views subscribe.
@@ -112,9 +113,13 @@ class WebSocketTransport implements AudienceTransport {
   }
 }
 
+/**
+ * Live mode: the read-only audience socket of the API (GET /v1/audience/ws?token=). It only receives;
+ * what it shows is published by the live console session on the server.
+ * Demo mode: BroadcastChannel (same browser only).
+ */
 export function createAudienceTransport(code: string): AudienceTransport {
-  const rt = process.env.NEXT_PUBLIC_REALTIME_URL;
-  if (rt) return new WebSocketTransport(`${rt.replace(/\/$/, '')}/audience/${encodeURIComponent(code)}`);
+  if (!useMocks && wsUrl) return new WebSocketTransport(`${wsUrl}/v1/audience/ws?token=${encodeURIComponent(code)}`);
   return new BroadcastChannelTransport();
 }
 

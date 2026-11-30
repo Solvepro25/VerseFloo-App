@@ -6,12 +6,12 @@ import { NextResponse, type NextRequest } from 'next/server';
  * the client hides what the role cannot use). Demo mode (NEXT_PUBLIC_USE_MOCKS=true) is browsable.
  */
 const COOKIE = process.env.ADMIN_SESSION_COOKIE_NAME || 'vf_admin_session';
-const PUBLIC = [/^\/login/, /^\/robots\.txt$/];
+const PUBLIC = [/^\/login/, /^\/robots\.txt$/, /^\/sw\.js$/, /^\/manifest\.webmanifest$/, /^\/icons\//, /^\/offline/];
 
 export function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
   if (pathname === '/') return NextResponse.redirect(new URL('/overview', req.url));
-  if (process.env.NEXT_PUBLIC_USE_MOCKS === 'true') return NextResponse.next();
+  if (process.env.NEXT_PUBLIC_API_MODE === 'mock' || process.env.NEXT_PUBLIC_USE_MOCKS === 'true') return NextResponse.next();
   if (PUBLIC.some((r) => r.test(pathname))) return NextResponse.next();
   if (req.cookies.get(COOKIE)?.value) return NextResponse.next();
   const url = new URL('/login', req.url);

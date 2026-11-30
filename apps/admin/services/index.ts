@@ -19,6 +19,7 @@ import {
   NotConnectedError,
   Overview,
   PaymentList,
+  PricingHistoryEntry,
   PricingSettings,
   ProviderSettings,
   SeoSettings,
@@ -71,7 +72,14 @@ export interface AdminService {
   saveCoverage(input: Coverage): Promise<Coverage>;
   setTranslation(code: string, on: boolean): Promise<Translation[]>;
   importTranslation(code: string, file: File, licence: File | null): Promise<void>;
-  reviewSong(id: string, decision: 'approve' | 'reject' | 'remove'): Promise<void>;
+  reviewSong(id: string, decision: 'approve' | 'reject' | 'remove', reason?: string): Promise<void>;
+  pricingHistory(): Promise<PricingHistoryEntry[]>;
+  reverifyPayment(reference: string): Promise<AdminPayment>;
+  replySupport(id: string, body: string): Promise<void>;
+  resolveHealthError(id: string): Promise<void>;
+  updateStaff(id: string, change: { role?: StaffRole; status?: 'active' | 'disabled' }): Promise<Staff>;
+  resendInvite(id: string): Promise<void>;
+  acceptInvite(input: { token: string; name: string; password: string }): Promise<AdminSession>;
   decideTakedown(id: string, decision: 'remove' | 'reject', notes: string): Promise<void>;
   saveProviders(input: ProviderSettings): Promise<ProviderSettings>;
   testProviders(): Promise<{ ok: boolean; details: string }>;
@@ -95,7 +103,7 @@ const put = (action: string, body: unknown) => ({ method: 'PUT' as const, body, 
 const post = (action: string, body: unknown = {}) => ({ method: 'POST' as const, body, action });
 
 const http: AdminService = {
-  login: (b) => api('/auth/login', AdminSession, post('Signing in', b)),
+  login: ({ code, ...b }) => api('/auth/login', AdminSession, post('Signing in', { ...b, ...(code ? { code } : {}) })),
   loginWithRecovery: (b) => api('/auth/recovery', AdminSession, post('Signing in with a recovery code', b)),
   startTotpSetup: () => api('/auth/totp', TotpSetup, post('Starting authenticator setup')),
   confirmTotpSetup: (code) => api('/auth/totp/confirm', Void, post('Confirming the authenticator', { code })),
@@ -117,7 +125,7 @@ const http: AdminService = {
   legal: (slug) => api(`/legal/${slug}`, LegalDraft),
   health: () => api('/health', Health),
   bibleSource: (code) => api(`/bible/sources/${encodeURIComponent(code)}`, BibleSource),
-  audit: () => api('/audit', z.array(AuditEntry)),
+  audit: async () => (await api('/audit?pageSize=200', z.object({ items: z.array(AuditEntry) }))).items,
   customerAction: (id, a) => api(`/customers/${encodeURIComponent(id)}/actions`, Customer, post('Updating the customer', a)),
   overridePayment: (b) => api(`/payments/${encodeURIComponent(b.reference)}/override`, AdminPayment, post('Overriding the payment', b)),
   savePricing: (b) => api('/pricing', PricingSettings, put('Saving pricing', b)),
@@ -131,7 +139,14 @@ const http: AdminService = {
     const res = await fetch(`${urls.api}/v1/admin/bible/translations/${code}/import`, { method: 'POST', body: fd, credentials: 'include' });
     if (!res.ok) throw new Error(`Import failed (${res.status})`);
   },
-  reviewSong: (id, decision) => api(`/songs/reviews/${id}`, Void, post('Reviewing the song', { decision })),
+  reviewSong: (id, decision, reason) => api(`/songs/reviews/${id}`, Void, post('Reviewing the song', { decision, ...(reason ? { reason } : {}) })),
+  pricingHistory: () => api('/pricing/history', z.array(PricingHistoryEntry)),
+  reverifyPayment: (ref) => api(`/payments/${encodeURIComponent(ref)}/reverify`, AdminPayment, post('Re-verifying with Paystack')),
+  replySupport: (id, body) => api(`/support/messages/${id}/reply`, Void, post('Sending the reply', { body })),
+  resolveHealthError: (id) => api(`/health/errors/${id}/resolve`, Void, post('Resolving the error')),
+  updateStaff: (id, change) => api(`/staff/${encodeURIComponent(id)}`, Staff, { method: 'PATCH', body: change, action: 'Updating the admin' }),
+  resendInvite: (id) => api(`/staff/${encodeURIComponent(id)}/resend`, Void, post('Resending the invitation')),
+  acceptInvite: (b) => api('/auth/accept-invite', AdminSession, post('Accepting the invitation', b)),
   decideTakedown: (id, decision, notes) => api(`/songs/takedowns/${id}`, Void, post('Deciding the takedown', { decision, notes })),
   saveProviders: (b) => api('/providers', ProviderSettings, put('Saving providers', b)),
   testProviders: () => api('/providers/test', z.object({ ok: z.boolean(), details: z.string() }), post('Testing the connection')),
@@ -202,6 +217,13 @@ const mock: AdminService = {
   setTranslation: refuse('Updating the translation'),
   importTranslation: refuse('Importing a version'),
   reviewSong: refuse('Reviewing the song'),
+  pricingHistory: read([] as PricingHistoryEntry[]),
+  reverifyPayment: refuse('Re-verifying with Paystack'),
+  replySupport: refuse('Sending the reply'),
+  resolveHealthError: refuse('Resolving the error'),
+  updateStaff: refuse('Updating the admin'),
+  resendInvite: refuse('Resending the invitation'),
+  acceptInvite: refuse('Accepting the invitation'),
   decideTakedown: refuse('Deciding the takedown'),
   saveProviders: refuse('Saving providers'),
   testProviders: refuse('Testing the connection'),

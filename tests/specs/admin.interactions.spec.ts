@@ -214,12 +214,13 @@ test.describe('admin: content and settings', () => {
     await expect(page.getByRole('link', { name: 'Reply by email' })).toHaveAttribute('href', /^mailto:/);
   });
 
-  test('admin is never indexed and has no service worker', async ({ page, request }) => {
+  test('admin is never indexed and is an installable PWA', async ({ page, request }) => {
     const res = await request.get('/overview');
     expect(res.headers()['x-robots-tag']).toContain('noindex');
     expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /');
     await page.goto('/overview');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
-    expect(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)).toBe(0);
+    expect((await request.get('/sw.js')).status()).toBe(200);
+    expect((await request.get('/manifest.webmanifest')).status()).toBe(200);
   });
 });

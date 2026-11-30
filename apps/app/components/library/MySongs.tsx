@@ -32,6 +32,7 @@ export function MySongs() {
         </>
       ),
     },
+    { key: 'credits', header: 'Credits', cell: (c) => <span className="text-[13px]">{c.credits || '—'}</span> },
     { key: 'status', header: 'Status', cell: (c) => statusPill[c.status] },
     { key: 'note', header: 'Note', cell: (c) => <span className="vf-muted text-[13px]">{c.note}</span> },
     {
@@ -61,6 +62,7 @@ export function MySongs() {
       ),
     },
     { key: 'author', header: 'Author', cell: (s) => s.author },
+    { key: 'credits', header: 'Credits', cell: (s) => <span className="text-[13px]">{s.credits || '—'}</span> },
     { key: 'used', header: 'Used by', cell: (s) => `${s.usedBy.toLocaleString('en')} churches` },
     {
       key: 'act',

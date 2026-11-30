@@ -19,11 +19,8 @@ import type {
   Takedown,
   Translation,
 } from '@versefloo/api-types';
-import { brand, plans, urls } from '@versefloo/config';
+import { brand, urls } from '@versefloo/config';
 
-const growth = plans.find((p) => p.id === 'growth')!;
-const ministry = plans.find((p) => p.id === 'ministry')!;
-const starter = plans.find((p) => p.id === 'starter')!;
 const domain = brand.domain;
 
 const customers: Customer[] = [
@@ -37,13 +34,13 @@ const customers: Customer[] = [
 ];
 
 const payments: AdminPayment[] = [
-  { reference: 'VF-8F2K41', customer: 'Grace Chapel', plan: 'Starter', amount: starter.monthly, status: 'verified', date: 'Nov 7, 10:42', paystackRef: 'PSK_3k1…q9' },
-  { reference: 'VF-7D0B93', customer: 'Hope Assembly', plan: 'Growth', amount: growth.monthly, status: 'verified', date: 'Nov 7, 09:15', paystackRef: 'PSK_8a7…d2' },
-  { reference: 'VF-6C4A22', customer: 'Faith Tabernacle', plan: 'Starter', amount: starter.monthly, status: 'failed', date: 'Nov 6, 18:40', paystackRef: 'PSK_1m4…x7' },
-  { reference: 'VF-5B9E10', customer: 'Living Word Church', plan: 'Ministry', amount: ministry.monthly, status: 'verified', date: 'Nov 6, 11:02', paystackRef: 'PSK_9z2…c4' },
-  { reference: 'VF-4A1D07', customer: 'City Light Church', plan: 'Growth', amount: growth.monthly, status: 'pending', date: 'Nov 6, 08:31', paystackRef: 'PSK_5t6…n1' },
-  { reference: 'VF-3F8C55', customer: 'Pastor James O.', plan: 'Starter', amount: starter.monthly, status: 'refunded', date: 'Nov 5, 15:20', paystackRef: 'PSK_2w3…k8' },
-  { reference: 'VF-2E7B31', customer: 'Redeemed Fellowship', plan: 'Starter', amount: starter.monthly, status: 'verified', date: 'Nov 3, 12:05', paystackRef: 'PSK_7p8…h3' },
+  { reference: 'VF-8F2K41', customer: 'Grace Chapel', plan: 'Starter', amount: 'Demo amount', status: 'verified', date: 'Nov 7, 10:42', paystackRef: 'PSK_3k1…q9' },
+  { reference: 'VF-7D0B93', customer: 'Hope Assembly', plan: 'Growth', amount: 'Demo amount', status: 'verified', date: 'Nov 7, 09:15', paystackRef: 'PSK_8a7…d2' },
+  { reference: 'VF-6C4A22', customer: 'Faith Tabernacle', plan: 'Starter', amount: 'Demo amount', status: 'failed', date: 'Nov 6, 18:40', paystackRef: 'PSK_1m4…x7' },
+  { reference: 'VF-5B9E10', customer: 'Living Word Church', plan: 'Ministry', amount: 'Demo amount', status: 'verified', date: 'Nov 6, 11:02', paystackRef: 'PSK_9z2…c4' },
+  { reference: 'VF-4A1D07', customer: 'City Light Church', plan: 'Growth', amount: 'Demo amount', status: 'pending', date: 'Nov 6, 08:31', paystackRef: 'PSK_5t6…n1' },
+  { reference: 'VF-3F8C55', customer: 'Pastor James O.', plan: 'Starter', amount: 'Demo amount', status: 'refunded', date: 'Nov 5, 15:20', paystackRef: 'PSK_2w3…k8' },
+  { reference: 'VF-2E7B31', customer: 'Redeemed Fellowship', plan: 'Starter', amount: 'Demo amount', status: 'verified', date: 'Nov 3, 12:05', paystackRef: 'PSK_7p8…h3' },
 ];
 
 const paymentKpis: Overview['kpis'] = [
@@ -78,7 +75,7 @@ const overview: Overview = {
 
 const pricing: PricingSettings = {
   plans: [
-    { id: 'starter', name: 'Starter', active: true, hours: '12', versions: '5', monthly: '29.99', annual: '299.90', currency: 'USD' },
+    { id: 'starter', name: 'Starter', active: true, hours: '12', versions: '5', monthly: '', annual: '', currency: 'USD' },
     { id: 'growth', name: 'Growth', active: true, hours: '30', versions: '15', monthly: '[YOUR PRICE]', annual: '[YOUR PRICE]', currency: 'USD' },
     { id: 'ministry', name: 'Ministry', active: true, hours: '80', versions: 'All', monthly: '[YOUR PRICE]', annual: '[YOUR PRICE]', currency: 'USD' },
   ],
@@ -294,7 +291,7 @@ const bibleSource: BibleSource = {
 };
 
 const audit: AuditEntry[] = [
-  { id: 'a1', time: 'Nov 7, 10:51', admin: 'Ada O.', action: 'Price changed', target: 'Starter monthly', change: '$24.99 → $29.99', ip: '102.89.x.x' },
+  { id: 'a1', time: 'Nov 7, 10:51', admin: 'Ada O.', action: 'Price changed', target: 'Starter monthly', change: 'Demo: monthly price updated', ip: '102.89.x.x' },
   { id: 'a2', time: 'Nov 7, 09:30', admin: 'Tolu A.', action: 'Device reset', target: 'Grace Chapel', change: 'Cleared switch cooldown', ip: '102.89.x.x' },
   { id: 'a3', time: 'Nov 6, 17:12', admin: 'Ada O.', action: 'Version enabled', target: 'NIV', change: 'Off → On', ip: '102.89.x.x' },
   { id: 'a4', time: 'Nov 6, 15:40', admin: 'Tolu A.', action: 'Song removed', target: 'Great Is Thy Faithfulness', change: 'Takedown request', ip: '41.58.x.x' },

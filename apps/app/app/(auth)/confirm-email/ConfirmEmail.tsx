@@ -47,7 +47,7 @@ export function ConfirmEmail() {
     if (!email) return;
     setBusy(true);
     try {
-      const res = await authService.verifyCode({ email, code });
+      const res = await authService.verifyCode({ email, code, intent: getPending()?.intent === 'trial' ? 'trial' : 'signin' });
       const next = getPending()?.next;
       clearPending();
       router.replace(next || `/${res.next}`);
@@ -61,7 +61,7 @@ export function ConfirmEmail() {
   const resend = async () => {
     if (!email) return;
     try {
-      const r = await authService.sendCode({ email });
+      const r = await authService.sendCode({ email, intent: getPending()?.intent === 'trial' ? 'trial' : 'signin' });
       setSeconds(r.resendInSeconds);
       toast.success(isDemo ? 'Demo mode: no email was sent.' : `We sent a new code to ${email}.`);
     } catch (e) {

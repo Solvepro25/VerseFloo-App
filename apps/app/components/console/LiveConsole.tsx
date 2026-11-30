@@ -7,7 +7,10 @@ import { errorMessage } from '@versefloo/api-types';
 import { Button, Card, IconMic, Pill, PageHeader, Segmented, Skeleton, StatusDot, cx, textLinkClass, useToast } from '@versefloo/ui';
 import { Waveform } from '@/components/common/Waveform';
 import { AccountAvatar } from '@/components/shell/AppShell';
-import { stepReference, toAudienceMessage, useConsole, type NowShowing } from '@/lib/console-store';
+import { setPresenter, stepReference, toAudienceMessage, useConsole, type NowShowing } from '@/lib/console-store';
+import { liveClient, useLive } from '@/lib/live-client';
+import { useQueryClient } from '@tanstack/react-query';
+import { qk } from '@/lib/queries';
 import { useMicPermission, useMicrophone, useWakeLock } from '@/lib/use-microphone';
 import { useAudiencePublisher } from '@/lib/use-audience';
 import { useAccount, useAudienceLink, useSongFollow, useSubscription, useSuggestions, useVersions } from '@/lib/queries';
@@ -31,6 +34,56 @@ export function LiveConsole() {
   const mic = useMicrophone();
   const [permission, setPermission] = useMicPermission();
   useWakeLock(c.listening);
+  const qc = useQueryClient();
+  const live = useLive();
+  const language = account?.language ?? 'English';
+
+  // live mode: presentation goes through the API; the server confirms what is on screen
+  useEffect(() => {
+    if (isDemo) return;
+    const lc = liveClient();
+    setPresenter((item) => {
+      const s = useConsole.getState();
+      lc.ensurePresenting({ mode: s.mode, language, bibleCode: s.version });
+      if (item.kind === 'none') lc.send({ type: 'control.clear' });
+      else if (item.kind === 'scripture') lc.send({ type: 'show.scripture', reference: item.reference, bibleCode: item.version });
+      else {
+        const follow = useLive.getState().follow;
+        if (!follow || follow.title !== item.song) return false; // song not known to the server: show locally
+        lc.send({ type: 'show.song', songId: follow.songId, stanza: item.stanzaIndex });
+      }
+      return true;
+    });
+    const off = lc.on({
+      showing: (item) => {
+        const apply = useConsole.getState().applyShown;
+        if (item.type === 'scripture') apply({ kind: 'scripture', reference: item.reference, version: item.version, text: item.text, verified: true });
+        else if (item.type === 'lyrics') apply({ kind: 'lyrics', song: item.song, stanzaIndex: useLive.getState().follow?.current ?? 0, stanzaLabel: item.stanzaLabel, lines: item.lines });
+        else if (item.type === 'waiting') apply({ kind: 'none' });
+      },
+      changed: () => {
+        void qc.invalidateQueries({ queryKey: qk.suggestions });
+        void qc.invalidateQueries({ queryKey: qk.songFollow });
+        void qc.invalidateQueries({ queryKey: qk.consoleStatus });
+      },
+      forceLogout: () => router.replace('/sign-in?reason=device-switched'),
+      error: (e) => toast.error(e.message),
+    });
+    return () => {
+      off();
+      setPresenter(null);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [language]);
+
+  // the server ended the listening session (usage exhausted, idle, forced logout)
+  useEffect(() => {
+    if (!isDemo && c.listening && live.session !== 'listening' && live.socket === 'open' && live.lastError) {
+      mic.stop();
+      c.setListening(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [live.session, live.lastError]);
 
   // demo history so the "Recent activity" card has the design's content
   useEffect(() => {
@@ -47,7 +100,9 @@ export function LiveConsole() {
   const usable = useMemo(() => versions?.filter((v) => v.state === 'default' || v.state === 'in-use') ?? [], [versions]);
   const current = versions?.find((v) => v.code === (c.now.kind === 'scripture' ? c.now.version : c.version));
   const message = useMemo(() => toAudienceMessage(c.now, current?.name ?? c.version, current?.copyright ?? ''), [c.now, current, c.version]);
-  const { connected } = useAudiencePublisher(link?.code, message, account?.theme);
+  // demo: same-browser BroadcastChannel publisher; live: the API publishes and reports open screens
+  const { connected: demoConnected } = useAudiencePublisher(isDemo ? link?.code : undefined, message, account?.theme);
+  const connected = isDemo ? demoConnected : live.screens > 0;
 
   // session timer
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -61,6 +116,7 @@ export function LiveConsole() {
   const toggleListening = async () => {
     if (c.listening) {
       mic.stop();
+      if (!isDemo) void liveClient().stopListening();
       c.setListening(false);
       return;
     }
@@ -71,6 +127,15 @@ export function LiveConsole() {
     const ok = await mic.start(account?.microphoneId);
     if (ok) {
       setPermission('granted');
+      if (!isDemo) {
+        try {
+          await liveClient().startListening({ mode: c.mode, language, bibleCode: c.version }, account?.microphoneId);
+        } catch {
+          mic.stop();
+          toast.error('Could not start listening. Check the microphone and try again.');
+          return;
+        }
+      }
       c.setListening(true);
     } else router.push('/console/first-run');
   };
@@ -78,6 +143,11 @@ export function LiveConsole() {
   // only the latest verse request may update the screen (rapid previous/next clicks)
   const verseSeq = useRef(0);
   const showVerse = async (reference: string, version = c.version) => {
+    if (!isDemo) {
+      // the API fetches the verified text and puts it on every audience screen
+      c.show({ kind: 'scripture', reference, version, text: '', verified: true });
+      return;
+    }
     const seq = ++verseSeq.current;
     try {
       const v = await libraryService.getVerse(reference, version);
@@ -211,7 +281,10 @@ export function LiveConsole() {
               <Segmented
                 label="Display mode"
                 value={c.mode}
-                onChange={c.setMode}
+                onChange={(m) => {
+                  c.setMode(m);
+                  if (!isDemo && useLive.getState().session !== 'none') liveClient().send({ type: 'control.mode', mode: m });
+                }}
                 className="w-full sm:w-[150px] md:h-[40px] lg:h-[36px] lg:w-full"
                 options={[
                   { value: 'auto', label: 'Auto' },

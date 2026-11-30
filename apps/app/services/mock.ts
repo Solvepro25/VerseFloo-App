@@ -9,7 +9,7 @@
  *    NotConnectedError so the UI shows "Not connected to backend".
  */
 import { NotConnectedError, type Account, type BibleVersion, type Contribution, type DeviceState, type Plan, type SongSummary, type Subscription } from '@versefloo/api-types';
-import { plans as planCatalogue, urls } from '@versefloo/config';
+import { planStructure, urls } from '@versefloo/config';
 import type { AccountService, AuthService, BillingService, ConsoleService, LibraryService } from './types';
 
 const initialsOf = (name: string) =>
@@ -50,7 +50,7 @@ const demo = {
     cycleResetsAt: 'Dec 7',
     paymentMethod: 'Google Pay',
     autoRenew: true,
-    price: '$29.99',
+    price: null,
   } satisfies Subscription as Subscription,
   device: {
     current: { label: 'Chrome on Windows', registered: true, lastActive: 'today' },
@@ -110,7 +110,7 @@ export function setDemoSubscription(kind: 'active' | 'trialing' | 'trial-ended' 
   if (kind === 'trialing' || kind === 'trial-ended') {
     Object.assign(s, { plan: null, hoursUsed: kind === 'trialing' ? 0.4 : 0.8, hoursIncluded: 1, versionsIncluded: 1, versionsInUse: 1, trialEndsAt: 'Nov 14', trialDaysLeft: kind === 'trialing' ? 5 : 0, renewsAt: null, paymentMethod: null, price: null });
   } else {
-    Object.assign(s, { plan: 'starter', hoursUsed: 2.5, hoursIncluded: 12, versionsIncluded: 5, versionsInUse: 5, trialEndsAt: null, trialDaysLeft: null, renewsAt: 'Dec 7', graceUntil: kind === 'grace' ? 'Nov 14' : null, paymentMethod: 'Google Pay', price: '$29.99' });
+    Object.assign(s, { plan: 'starter', hoursUsed: 2.5, hoursIncluded: 12, versionsIncluded: 5, versionsInUse: 5, trialEndsAt: null, trialDaysLeft: null, renewsAt: 'Dec 7', graceUntil: kind === 'grace' ? 'Nov 14' : null, paymentMethod: 'Google Pay', price: null });
   }
 }
 
@@ -130,11 +130,11 @@ export const mockAccount: AccountService = {
     return clone(demo.account);
   },
   async setup(input) {
-    // Records the pending details and (in a real backend) emails a code. Verification is still refused.
+    // Records the pending details. Demo mode sends no email and verification is refused.
     await wait();
     const { acceptTerms: _accepted, ...details } = input;
     Object.assign(demo.account, details, { initials: initialsOf(details.name) });
-    return clone(demo.account);
+    return { sentTo: input.email, resendInSeconds: 60 };
   },
   async updateSettings(input) {
     await wait();
@@ -163,15 +163,23 @@ export const mockAccount: AccountService = {
   },
   requestExport: async () => refuse('Requesting an export'),
   deleteData: async () => refuse('Deleting your data'),
+  async getUsage() {
+    await wait();
+    const s = demo.subscription;
+    return { usedSeconds: Math.round(s.hoursUsed * 3600), allowanceSeconds: Math.round(s.hoursIncluded * 3600), remainingSeconds: Math.round((s.hoursIncluded - s.hoursUsed) * 3600), hoursUsed: s.hoursUsed, hoursIncluded: s.hoursIncluded, cycleStart: '', cycleEnd: '', warning: 'none' as const, canStartSession: true };
+  },
+  sendSupportMessage: async () => refuse('Sending your message'),
 };
 
-const planList: Plan[] = planCatalogue.map((p) => ({
+/** Demo plans have no prices: prices exist only in the database (admin "Plans and pricing"). */
+const planList: Plan[] = planStructure.map((p) => ({
   id: p.id,
   name: p.name,
-  monthlyPrice: p.monthly,
-  annualPrice: p.annual,
+  monthlyPrice: null,
+  annualPrice: null,
+  available: { monthly: false, annual: false },
   hours: p.hours,
-  versions: p.id === 'starter' ? 5 : p.id === 'growth' ? 15 : 'all',
+  versions: p.versions,
   features: [...p.features],
   popular: p.popular,
 }));
@@ -186,15 +194,18 @@ export const mockBilling: BillingService = {
   async listReceipts() {
     await wait();
     return [
-      { id: 'r5', date: 'Nov 7', plan: 'Starter', amount: '$29.99', status: 'paid', downloadUrl: null },
-      { id: 'r4', date: 'Oct 7', plan: 'Starter', amount: '$29.99', status: 'paid', downloadUrl: null },
-      { id: 'r3', date: 'Sep 7', plan: 'Starter', amount: '$29.99', status: 'paid', downloadUrl: null },
-      { id: 'r2', date: 'Aug 7', plan: 'Starter', amount: '$29.99', status: 'refunded', downloadUrl: null },
-      { id: 'r1', date: 'Jul 7', plan: 'Starter', amount: '$29.99', status: 'paid', downloadUrl: null },
+      { id: 'r5', date: 'Nov 7', plan: 'Starter', amount: 'Demo amount', status: 'paid', downloadUrl: null },
+      { id: 'r4', date: 'Oct 7', plan: 'Starter', amount: 'Demo amount', status: 'paid', downloadUrl: null },
+      { id: 'r3', date: 'Sep 7', plan: 'Starter', amount: 'Demo amount', status: 'paid', downloadUrl: null },
+      { id: 'r2', date: 'Aug 7', plan: 'Starter', amount: 'Demo amount', status: 'refunded', downloadUrl: null },
+      { id: 'r1', date: 'Jul 7', plan: 'Starter', amount: 'Demo amount', status: 'paid', downloadUrl: null },
     ];
   },
   changePlan: async () => refuse('Changing plan'),
   cancelSubscription: async () => refuse('Cancelling your subscription'),
+  resumeSubscription: async () => refuse('Resuming your subscription'),
+  renew: async () => refuse('Renewing'),
+  updatePaymentMethod: async () => refuse('Updating your card'),
 };
 
 export const mockLibrary: LibraryService = {
@@ -230,6 +241,7 @@ export const mockLibrary: LibraryService = {
     return clone(s);
   },
   submitSong: async () => refuse('Submitting a song'),
+  updateSong: async () => refuse('Saving the song'),
   reportSong: async () => refuse('Sending a report'),
   async listContributions() {
     await wait();

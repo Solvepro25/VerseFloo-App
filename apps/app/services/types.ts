@@ -34,6 +34,19 @@ import type {
   VerseSuggestion,
 } from '@versefloo/api-types';
 
+/** GET /v1/usage */
+export type Usage = {
+  usedSeconds: number;
+  allowanceSeconds: number;
+  remainingSeconds: number;
+  hoursUsed: number;
+  hoursIncluded: number;
+  cycleStart: string;
+  cycleEnd: string;
+  warning: 'none' | 'eighty' | 'exhausted';
+  canStartSession: boolean;
+};
+
 /** Each method maps to one endpoint in docs/BACKEND.md. */
 export interface AuthService {
   sendCode(input: SendCodeRequest): Promise<SendCodeResponse>;
@@ -43,7 +56,8 @@ export interface AuthService {
 
 export interface AccountService {
   getAccount(): Promise<Account>;
-  setup(input: SetupRequest): Promise<Account>;
+  /** POST /v1/auth/signup/start: emails the code; the account is created when the code is verified. */
+  setup(input: SetupRequest): Promise<SendCodeResponse>;
   updateSettings(input: SettingsUpdate): Promise<Account>;
   getSubscription(): Promise<Subscription>;
   getDevice(): Promise<DeviceState>;
@@ -55,6 +69,8 @@ export interface AccountService {
   getExport(): Promise<DataExport>;
   requestExport(): Promise<DataExport>;
   deleteData(code: string): Promise<void>;
+  getUsage(): Promise<Usage>;
+  sendSupportMessage(message: string): Promise<{ id: string; receivedAt: string }>;
 }
 
 export interface BillingService {
@@ -64,6 +80,9 @@ export interface BillingService {
   listReceipts(): Promise<Receipt[]>;
   changePlan(plan: PlanId, billing: Billing): Promise<CheckoutResponse>;
   cancelSubscription(): Promise<Subscription>;
+  resumeSubscription(): Promise<Subscription>;
+  renew(): Promise<CheckoutResponse>;
+  updatePaymentMethod(): Promise<CheckoutResponse>;
 }
 
 export interface LibraryService {
@@ -72,6 +91,7 @@ export interface LibraryService {
   addToSet(id: string): Promise<SongSummary>;
   removeFromSet(id: string): Promise<SongSummary>;
   submitSong(input: SongSubmission): Promise<Contribution>;
+  updateSong(id: string, input: SongSubmission): Promise<Song>;
   reportSong(id: string, input: SongReport): Promise<void>;
   listContributions(): Promise<Contribution[]>;
   listSet(): Promise<SongSummary[]>;

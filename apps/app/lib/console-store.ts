@@ -24,9 +24,21 @@ type ConsoleState = {
   setListening: (on: boolean) => void;
   show: (item: Exclude<NowShowing, { kind: 'none' }>) => void;
   clear: () => void;
+  /** Apply what the server says is on the audience screen (live mode). */
+  applyShown: (item: NowShowing) => void;
   dismiss: (id: string) => void;
   seed: (activity: ActivityItem[]) => void;
 };
+
+/**
+ * Live mode: a presenter sends show/clear requests to the API (live WebSocket) and returns true;
+ * the screen state then changes when the server confirms with now.showing (applyShown).
+ * Demo mode has no presenter, so show/clear update local state directly.
+ */
+let presenter: ((item: NowShowing) => boolean) | null = null;
+export function setPresenter(p: ((item: NowShowing) => boolean) | null) {
+  presenter = p;
+}
 
 const timeLabel = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
 
@@ -54,13 +66,21 @@ export const useConsole = create<ConsoleState>((set) => ({
         ? { listening: true, startedAt: Date.now() }
         : { listening: false, startedAt: null, elapsedBefore: s.elapsedBefore + (s.startedAt ? Date.now() - s.startedAt : 0) },
     ),
-  show: (item) =>
+  show: (item) => {
+    if (presenter?.(item)) return;
+    useConsole.getState().applyShown(item);
+  },
+  applyShown: (item) =>
     set((s) => {
+      if (item.kind === 'none') return { now: item };
       const label = item.kind === 'scripture' ? `${item.reference} · ${item.version}` : `${item.song} · ${item.stanzaLabel.toLowerCase()}`;
       const meta = `${item.kind === 'scripture' ? 'Scripture' : 'Song'} · ${timeLabel()}`;
       return { now: item, activity: [{ id: `${Date.now()}`, label, meta, item }, ...s.activity].slice(0, 20) };
     }),
-  clear: () => set({ now: { kind: 'none' } }),
+  clear: () => {
+    if (presenter?.({ kind: 'none' })) return;
+    set({ now: { kind: 'none' } });
+  },
   dismiss: (id) => set((s) => ({ dismissed: [...s.dismissed, id] })),
   seed: (activity) => set((s) => (s.activity.length ? s : { activity })),
 }));

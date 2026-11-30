@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
-import { appLinks, isPlaceholder, plans } from '@versefloo/config';
+import { useEffect, useState } from 'react';
+import { appLinks, PRICE_UNAVAILABLE } from '@versefloo/config';
+import { listPublicPlans, unpricedPlans, type PublicPlan } from '../../services/pricing';
 import { ButtonLink, Card, Disclosure, IconCheck, IconChevronDown, Pill, Segmented, cx } from '@versefloo/ui';
 
 /* ───────────── Pricing ───────────── */
@@ -10,6 +11,17 @@ type Billing = 'monthly' | 'annual';
 
 export function PricingCards() {
   const [billing, setBilling] = useState<Billing>('monthly');
+  const [plans, setPlans] = useState<PublicPlan[]>(unpricedPlans);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    listPublicPlans(ctrl.signal)
+      .then(setPlans)
+      .catch(() => setPlans(unpricedPlans))
+      .finally(() => setLoading(false));
+    return () => ctrl.abort();
+  }, []);
+  const monthsFree = plans[0]?.annualMonthsFree ?? 2;
   return (
     <>
       <Segmented<Billing>
@@ -19,14 +31,14 @@ export function PricingCards() {
         onChange={setBilling}
         options={[
           { value: 'monthly', label: 'Monthly' },
-          { value: 'annual', label: 'Annual · 2 months free' },
+          { value: 'annual', label: monthsFree > 0 ? `Annual · ${monthsFree} months free` : 'Annual' },
         ]}
       />
       <div className="h-[24px]" />
       <ul className="m-0 flex list-none flex-col gap-[16px] p-0 md:flex-row lg:gap-[24px]">
         {plans.map((p) => {
-          const price = billing === 'monthly' ? p.monthly : p.annual;
-          const flagged = isPlaceholder(price);
+          const price = billing === 'monthly' ? p.monthlyPrice : p.annualPrice;
+          const flagged = !price;
           return (
             <li key={p.id} className="md:flex-1">
               <Card
@@ -39,8 +51,10 @@ export function PricingCards() {
                   <h3 className="m-0 text-[18px] font-bold">{p.name}</h3>
                   {p.popular ? <Pill tone="rose">Most popular</Pill> : null}
                 </div>
-                <div className={cx('mt-[12px] font-bold leading-[44px]', flagged ? 'text-[24px]' : 'text-[34px]')}>{price}</div>
-                <div className="vf-muted mb-[14px]">{billing === 'monthly' ? 'per month' : 'per year'}</div>
+                <div className={cx('mt-[12px] font-bold leading-[44px]', flagged ? 'text-[20px] text-muted-2' : 'text-[34px]')} aria-busy={loading}>
+                  {loading ? '…' : (price ?? PRICE_UNAVAILABLE)}
+                </div>
+                <div className="vf-muted mb-[14px]">{flagged ? 'Start a free trial now; pricing is coming soon' : billing === 'monthly' ? 'per month' : 'per year'}</div>
                 <ul className="m-0 list-none border-t border-line p-0 pt-[8px]">
                   {p.features.map((f) => (
                     <li key={f} className="flex items-start gap-[10px] py-[6px] text-[14px] leading-[20px]">

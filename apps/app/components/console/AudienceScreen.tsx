@@ -75,6 +75,12 @@ export function AudienceScreen({ code, initial }: { code: string; initial: Audie
                 </span>
               ))}
             </p>
+            {m.credits ? (
+              // shown only when the song's licence requires attribution (set by moderators); plain text
+              <div className="absolute font-sans text-mist" style={{ right: '5cqw', bottom: '8.61cqh', fontSize: '1.09cqw' }}>
+                {m.credits}
+              </div>
+            ) : null}
           </>
         ) : (
           <div className="text-center font-sans">

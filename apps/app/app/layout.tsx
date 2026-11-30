@@ -1,3 +1,4 @@
+import { ErrorReporting } from '@/lib/error-reporting';
 import type { Metadata, Viewport } from 'next';
 import { fontVariables } from '@versefloo/tokens/font';
 import { brand } from '@versefloo/config';
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={fontVariables}>
       <body className="bg-page text-navy">
+        <ErrorReporting app="app" />
         <Providers>{children}</Providers>
       </body>
     </html>

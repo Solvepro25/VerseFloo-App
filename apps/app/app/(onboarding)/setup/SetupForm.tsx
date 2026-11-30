@@ -8,10 +8,10 @@ import { SetupRequest } from '@versefloo/api-types';
 import { brand, siteLinks } from '@versefloo/config';
 import { Button, Field, Input, Select } from '@versefloo/ui';
 import { MutationError } from '@/components/common/States';
-import { useVersions } from '@/lib/queries';
+import { usePublicVersions } from '@/lib/queries';
 import { countries, LANGUAGES } from '@/lib/options';
 import { setPendingEmail } from '@/lib/pending';
-import { accountService, authService } from '@/services';
+import { accountService } from '@/services';
 
 type Values = Omit<SetupRequest, 'acceptTerms'> & { acceptTerms: boolean };
 
@@ -25,7 +25,7 @@ const steps = [
 export function SetupForm() {
   const router = useRouter();
   const plan = useSearchParams()?.get('plan') ?? undefined;
-  const { data: versions } = useVersions();
+  const { data: versions } = usePublicVersions();
   const [error, setError] = useState<unknown>(null);
   const {
     register,
@@ -39,8 +39,8 @@ export function SetupForm() {
   const onSubmit = handleSubmit(async (v) => {
     setError(null);
     try {
+      // POST /v1/auth/signup/start: validates the details and emails the code (the account is created after verification)
       await accountService.setup({ ...v, acceptTerms: true });
-      await authService.sendCode({ email: v.email, intent: 'trial', ...(plan === 'starter' || plan === 'growth' || plan === 'ministry' ? { plan } : {}) });
       setPendingEmail(v.email, { intent: 'trial', ...(plan ? { plan } : {}) });
       router.push('/confirm-email');
     } catch (e) {

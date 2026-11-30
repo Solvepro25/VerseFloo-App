@@ -298,7 +298,15 @@ export function SongCataloguePage() {
     if (!selected && list[0]) setSelected(list[0].id);
   }, [list, selected]);
   const cur = list.find((s) => s.id === selected);
-  const decide = useAdminWrite((d: 'approve' | 'reject' | 'remove') => adminService.reviewSong(selected ?? '', d), { success: 'Decision saved.', invalidate: [['song-reviews'], ['audit']], onSuccess: () => setConfirm(null) });
+  const [reason, setReason] = useState('');
+  const decide = useAdminWrite((d: 'approve' | 'reject' | 'remove') => adminService.reviewSong(selected ?? '', d, reason.trim() || undefined), {
+    success: 'Decision saved.',
+    invalidate: [['song-reviews'], ['audit']],
+    onSuccess: () => {
+      setConfirm(null);
+      setReason('');
+    },
+  });
 
   const columns: Column<SongReview>[] = [
     { key: 's', header: 'Song', cell: (s) => (<><div className="text-[14px] font-bold">{s.title}</div><div className="vf-muted">{s.language}</div></>) },
@@ -312,7 +320,7 @@ export function SongCataloguePage() {
       <PageHeader
         title="Song catalogue"
         subtitle="48,200 songs shared by churches"
-        actions={<ExportCsvButton label="Export list" rows={list} filename="song-review-queue.csv" columns={[['Song', (s) => s.title], ['Language', (s) => s.language], ['Submitted by', (s) => s.submittedBy], ['Reports', (s) => s.reports], ['Status', (s) => s.status]]} />}
+        actions={<ExportCsvButton label="Export list" rows={list} filename="song-review-queue.csv" columns={[['Song', (s) => s.title], ['Author', (s) => s.author ?? ''], ['Credits', (s) => s.credits ?? ''], ['Rights declared', (s) => (s.rightsDeclared ? 'yes' : 'no')], ['Language', (s) => s.language], ['Submitted by', (s) => s.submittedBy], ['Reports', (s) => s.reports], ['Status', (s) => s.status]]} />}
       />
       <SongTabs active={tab} reviews={reviews.data?.length} takedowns={takedowns.data?.filter((t) => t.status === 'open').length} />
       {tab === 'all' ? (
@@ -332,8 +340,39 @@ export function SongCataloguePage() {
                 Review: {cur.title}
               </h2>
               <div className="vf-muted -mt-[8px] mb-[10px]">
-                {cur.language} · from {cur.submittedBy} · {cur.submittedAt}
+                {cur.language} · from {cur.submittedBy} · {cur.submittedAt.slice(0, 10)}
               </div>
+              {/* everything a moderator must see before approving; values render as plain text */}
+              <dl className="m-0 mb-[12px] grid grid-cols-[auto_1fr] gap-x-[10px] gap-y-[4px] text-[13px]">
+                <dt className="vf-muted">Author</dt>
+                <dd className="m-0">{cur.author ?? '-'}</dd>
+                <dt className="vf-muted">Credits</dt>
+                <dd className="m-0 break-words">{cur.credits || '-'}</dd>
+                <dt className="vf-muted">Contributor</dt>
+                <dd className="m-0 break-words">
+                  {cur.submittedBy}
+                  {cur.contributorEmail ? ` (${cur.contributorEmail})` : ''}
+                </dd>
+                <dt className="vf-muted">Rights declaration</dt>
+                <dd className="m-0">{cur.rightsDeclared ? 'Made by the contributor' : 'Not made: cannot be approved'}</dd>
+                {cur.permissionSource ? (
+                  <>
+                    <dt className="vf-muted">Permission source</dt>
+                    <dd className="m-0 break-words">{cur.permissionSource}</dd>
+                  </>
+                ) : null}
+                <dt className="vf-muted">Status</dt>
+                <dd className="m-0">
+                  {cur.status}
+                  {cur.revision && cur.revision > 1 ? ` · revision ${cur.revision}` : ''}
+                </dd>
+                <dt className="vf-muted">Reports</dt>
+                <dd className="m-0">
+                  {cur.reports}
+                  {cur.takedowns ? ` · ${cur.takedowns} takedown request${cur.takedowns === 1 ? '' : 's'}` : ''}
+                </dd>
+              </dl>
+              <div className="vf-muted mb-[10px] text-[12px]">Credits are attribution only. They are not permission to share the lyrics.</div>
               <p className="m-0 whitespace-pre-line rounded-[12px] bg-page p-[14px] font-serif text-[14px] leading-[1.6]">{cur.lyrics || 'Lyrics load from the submission.'}</p>
               <ul className="m-0 my-[14px] list-none p-0">
                 {cur.checks.map((c) => (
@@ -343,7 +382,14 @@ export function SongCataloguePage() {
                 ))}
               </ul>
               <div className="grid grid-cols-2 gap-[8px]">
-                <Button variant="dark" className="px-0" disabled={!can('songs.moderate')} loading={decide.isPending && decide.variables === 'approve'} onClick={() => decide.mutate('approve')}>
+                <Button
+                  variant="dark"
+                  className="px-0"
+                  disabled={!can('songs.moderate') || cur.canApprove === false}
+                  title={cur.canApprove === false ? 'Needs the rights declaration and no open takedown' : undefined}
+                  loading={decide.isPending && decide.variables === 'approve'}
+                  onClick={() => decide.mutate('approve')}
+                >
                   Approve
                 </Button>
                 <Button className="px-0" disabled={!can('songs.moderate')} onClick={() => setConfirm('reject')}>
@@ -365,9 +411,12 @@ export function SongCataloguePage() {
         busy={decide.isPending}
         danger
         title={confirm === 'remove' ? `Remove ${cur?.title ?? 'this song'} from the library?` : `Reject ${cur?.title ?? 'this song'}?`}
-        description="The uploader is told by email. This is recorded in the audit log."
+        description="The uploader sees the reason. This is recorded in the audit log."
         confirmLabel={confirm === 'remove' ? 'Remove from library' : 'Reject'}
       >
+        <Field label="Reason for the contributor">
+          <Textarea value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} />
+        </Field>
         <ActionError error={decide.error} action="Reviewing the song" />
       </ConfirmDialog>
     </>

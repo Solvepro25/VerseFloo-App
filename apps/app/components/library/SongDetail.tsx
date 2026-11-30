@@ -63,6 +63,9 @@ export function SongDetail({ id }: { id: string }) {
             <Card className="w-full lg:flex-1">
               <dl className="m-0 text-[14px] leading-[30px]">
                 {[
+                  ['Author', song.author],
+                  // credits are plain text (React escapes them); attribution only, not permission
+                  ...(song.credits ? [['Credits', song.credits]] : []),
                   ['Language', song.language],
                   ['Source', rightsLabel[song.rights]],
                   ['Used by', `${song.usedBy.toLocaleString('en')} churches`],

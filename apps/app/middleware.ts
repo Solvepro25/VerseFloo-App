@@ -12,7 +12,7 @@ const COOKIE = process.env.SESSION_COOKIE_NAME || 'vf_session';
 export function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
   if (pathname === '/') return NextResponse.redirect(new URL('/console', req.url));
-  if (process.env.NEXT_PUBLIC_USE_MOCKS === 'true') return NextResponse.next();
+  if (process.env.NEXT_PUBLIC_API_MODE === 'mock' || process.env.NEXT_PUBLIC_USE_MOCKS === 'true') return NextResponse.next();
   if (PUBLIC.some((r) => r.test(pathname))) return NextResponse.next();
   if (req.cookies.get(COOKIE)?.value) return NextResponse.next();
   const url = new URL('/sign-in', req.url);

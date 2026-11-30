@@ -3,12 +3,12 @@ import { NotConnectedError, apiRequest } from '@versefloo/api-types/client';
 import { ContactResponse, type ContactRequest } from '@versefloo/api-types/support';
 
 export interface SupportService {
-  /** POST /v1/support/messages */
+  /** POST /v1/public/contact (appears in the admin support inbox) */
   sendMessage(input: ContactRequest): Promise<ContactResponse>;
 }
 
 const http: SupportService = {
-  sendMessage: (input) => apiRequest(urls.api, '/v1/support/messages', ContactResponse, { method: 'POST', body: input, action: 'Sending a message' }),
+  sendMessage: (input) => apiRequest(urls.api, '/v1/public/contact', ContactResponse, { method: 'POST', body: input, action: 'Sending a message' }),
 };
 
 /** Mock adapter: never pretends a message was delivered. */

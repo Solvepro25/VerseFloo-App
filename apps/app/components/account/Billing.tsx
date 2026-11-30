@@ -3,13 +3,13 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { brand, isPlaceholder } from '@versefloo/config';
+import { brand, PRICE_UNAVAILABLE } from '@versefloo/config';
 import type { Billing, Plan, PlanId, Receipt } from '@versefloo/api-types';
 import { Button, ButtonLink, Card, ConfirmDialog, GridTable, IconCheck, PageHeader, PageSkeleton, Pill, Progress, cx, textLinkClass, useToast, type Column } from '@versefloo/ui';
 import { BillingToggle, priceOf } from '@/components/common/PlanPicker';
 import { MutationError, QueryState } from '@/components/common/States';
 import { qk, usePlans, useReceipts, useSubscription } from '@/lib/queries';
-import { billingService } from '@/services';
+import { billingService, isDemo } from '@/services';
 
 const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
 
@@ -95,7 +95,7 @@ function PlanCard({ plan: p, billing, current, busy, onChoose }: { plan: Plan; b
         <h2 className="m-0 text-[17px] font-bold">{p.name}</h2>
         {current ? <Pill tone="neutral" className="text-navy">Current plan</Pill> : p.popular ? <Pill tone="rose">Most popular</Pill> : null}
       </div>
-      <div className={cx('mt-[14px] font-bold', isPlaceholder(price) ? 'text-[24px] lg:text-[26px]' : 'text-[34px]')}>{price}</div>
+      <div className={cx('mt-[14px] font-bold', !price ? 'text-[18px] text-muted-2 lg:text-[20px]' : 'text-[34px]')}>{price ?? PRICE_UNAVAILABLE}</div>
       <div className="vf-muted mb-[16px]">
         {billing === 'monthly' ? 'per month' : 'per year'}
         <span className="hidden lg:inline">, billed {billing === 'monthly' ? 'monthly' : 'annually'}</span>
@@ -115,7 +115,7 @@ function PlanCard({ plan: p, billing, current, busy, onChoose }: { plan: Plan; b
           Your current plan
         </Button>
       ) : (
-        <Button variant={p.popular ? 'dark' : 'outline'} className="mt-auto h-[44px]" loading={busy} onClick={onChoose}>
+        <Button variant={p.popular ? 'dark' : 'outline'} className="mt-auto h-[44px]" loading={busy} onClick={onChoose} disabled={!price}>
           {p.popular ? `Upgrade to ${p.name}` : `Choose ${p.name}`}
         </Button>
       )}
@@ -123,7 +123,7 @@ function PlanCard({ plan: p, billing, current, busy, onChoose }: { plan: Plan; b
   );
 }
 
-const receiptPill = { paid: <Pill tone="green">Paid</Pill>, refunded: <Pill tone="neutral">Refunded</Pill>, failed: <Pill tone="red">Failed</Pill> } as const;
+const receiptPill = { paid: <Pill tone="green">Paid</Pill>, refunded: <Pill tone="neutral">Refunded</Pill>, failed: <Pill tone="red">Failed</Pill>, pending: <Pill tone="neutral">Pending</Pill> } as const;
 
 /** Design 21 (desktop) / 34 (tablet). */
 export function BillingAndReceipts() {
@@ -155,7 +155,7 @@ export function BillingAndReceipts() {
             Download
           </a>
         ) : (
-          <button type="button" className={cx(textLinkClass, 'border-0 bg-transparent p-0')} onClick={() => toast.error('Receipt files need the backend. Not connected.')}>
+          <button type="button" className={cx(textLinkClass, 'border-0 bg-transparent p-0')} onClick={() => toast.error(isDemo ? 'Receipt files need the backend. Not connected.' : 'This receipt is still being prepared. Try again in a minute.')}>
             Download
           </button>
         ),

@@ -180,13 +180,15 @@ export function AddSongCard() {
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<FormValues>({ resolver: zodResolver(SongSubmission) as never, defaultValues: { title: '', language: 'English', lyrics: '', rightsConfirmed: false } });
+  } = useForm<FormValues>({ resolver: zodResolver(SongSubmission) as never, defaultValues: { title: '', author: '', language: 'English', lyrics: '', credits: '', permissionSource: '', rightsConfirmed: false } });
 
   return (
     <form
       id="add-song"
       noValidate
-      onSubmit={handleSubmit((v) => submit.mutate({ ...v, rightsConfirmed: true }))}
+      onSubmit={handleSubmit((v) =>
+        submit.mutate({ ...v, rightsConfirmed: true, ...(v.credits?.trim() ? { credits: v.credits.trim() } : { credits: undefined }), ...(v.permissionSource?.trim() ? {} : { permissionSource: undefined }) }),
+      )}
       className="vf-card scroll-mt-[24px] lg:flex-1"
       aria-labelledby="add-song-title"
     >
@@ -206,10 +208,21 @@ export function AddSongCard() {
           </Select>
         </Field>
       </div>
+      <Field label="Author" error={errors.author?.message} className="mt-[12px]">
+        <Input type="text" autoComplete="off" invalid={!!errors.author} {...register('author')} />
+      </Field>
       <Field label="Lyrics" error={errors.lyrics?.message} className="mt-[12px]">
         <Textarea className="h-[84px]! lg:h-[104px]!" invalid={!!errors.lyrics} {...register('lyrics')} />
       </Field>
       <div className="vf-muted mb-[12px] mt-[4px] hidden lg:block">Leave a blank line between stanzas.</div>
+      <Field
+        label="Credits"
+        error={errors.credits?.message}
+        hint="Enter the name of the songwriter, copyright owner, original lyrics owner or organisation that should receive credit for these lyrics."
+        className="mt-[12px] lg:mt-0"
+      >
+        <Input type="text" maxLength={300} autoComplete="off" placeholder="Enter the name of the songwriter, copyright owner or person/organisation to credit." invalid={!!errors.credits} {...register('credits')} />
+      </Field>
       <label className="mt-[12px] flex items-start gap-[10px] rounded-[10px] bg-page p-[10px] text-[13px] leading-[1.5] lg:mt-0">
         <input type="checkbox" className="mt-[3px] h-[14px] w-[14px] flex-none accent-navy" aria-invalid={!!errors.rightsConfirmed || undefined} {...register('rightsConfirmed')} />
         <span>I have the right to share these lyrics with other churches on {brand.name}, or they are in the public domain.</span>
@@ -219,6 +232,10 @@ export function AddSongCard() {
           {errors.rightsConfirmed.message}
         </div>
       ) : null}
+      <Field label="Where does your permission come from? (optional)" error={errors.permissionSource?.message} className="mt-[12px]">
+        <Textarea className="h-[56px]!" maxLength={1000} placeholder="For example: we hold a licence, the writer gave us permission, or the song is in the public domain." {...register('permissionSource')} />
+      </Field>
+      <div className="vf-muted mt-[4px] text-[12px]">Credits say who should be acknowledged. They are not permission to share the lyrics.</div>
       <div className="mt-[12px] flex flex-col gap-[12px] md:flex-row md:items-center md:gap-[16px] lg:flex-col lg:items-stretch lg:gap-0">
         <div className="vf-muted md:flex-1 lg:mb-[12px] lg:mt-[-2px]">We review every song before others can see it. Rights holders can ask us to remove a song.</div>
         <Button type="submit" variant="dark" loading={submit.isPending} className={cx('h-[44px]', 'lg:w-full')}>

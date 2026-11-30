@@ -1,8 +1,12 @@
 'use client';
 
+import { z } from 'zod';
+import { apiRequest } from '@versefloo/api-types';
+import { urls } from '@versefloo/config';
+
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { SongQuery } from '@versefloo/api-types';
-import { accountService, billingService, consoleService, libraryService } from '@/services';
+import { accountService, billingService, consoleService, isDemo, libraryService } from '@/services';
 
 /** Query keys in one place so mutations can invalidate precisely. */
 export const qk = {
@@ -48,6 +52,17 @@ export const useSong = (id: string) => useQuery({ queryKey: qk.song(id), queryFn
 export const useContributions = () => useQuery({ queryKey: qk.contributions, queryFn: libraryService.listContributions });
 export const useSet = () => useQuery({ queryKey: qk.set, queryFn: libraryService.listSet });
 export const useVersions = () => useQuery({ queryKey: qk.versions, queryFn: libraryService.listVersions });
+/** Signed-out pages (Set up): live versions from GET /v1/public/bible-versions. */
+export const usePublicVersions = () =>
+  useQuery({
+    queryKey: ['public-versions'],
+    queryFn: async () => {
+      if (isDemo) return (await libraryService.listVersions()).map((v) => ({ code: v.code, name: v.name, state: v.state }));
+      const list = await apiRequest(urls.api, '/v1/public/bible-versions', z.array(z.object({ code: z.string(), name: z.string() })));
+      return list.map((v) => ({ ...v, state: 'available' as const }));
+    },
+    staleTime: 10 * 60_000,
+  });
 export const useServices = () => useQuery({ queryKey: qk.services, queryFn: libraryService.listServices });
 export const useServiceItems = (id: string | null) =>
   useQuery({ queryKey: qk.serviceItems(id ?? ''), queryFn: () => libraryService.getServiceItems(id ?? ''), enabled: !!id });

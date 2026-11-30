@@ -41,7 +41,7 @@ export function PlansPage() {
   useEffect(() => {
     if (data) setForm(data);
   }, [data]);
-  const save = useAdminWrite((v: PricingSettings) => adminService.savePricing(v), { success: 'Pricing saved. New subscriptions and the landing page use it.', invalidate: [['pricing'], ['audit']] });
+  const save = useAdminWrite((v: PricingSettings) => adminService.savePricing(v), { success: 'Pricing saved. New subscriptions and the landing page use it.', invalidate: [['pricing'], ['audit'], ['pricing-history']] });
   const setPlan = (i: number, patch: Partial<PricingSettings['plans'][number]>) => setForm((f) => (f ? { ...f, plans: f.plans.map((p, j) => (j === i ? { ...p, ...patch } : p)) } : f));
   const set = <K extends 'billing' | 'devices' | 'trial'>(k: K, patch: Partial<PricingSettings[K]>) => setForm((f) => (f ? { ...f, [k]: { ...f[k], ...patch } } : f));
 
@@ -92,13 +92,33 @@ export function PlansPage() {
                 <div className="mt-[12px] flex gap-[12px]">
                   <Field label="Currency" className="flex-1">
                     <Select value={p.currency} onChange={(e) => setPlan(i, { currency: e.target.value })}>
-                      {['USD'].map((c) => (
+                      {CURRENCIES.map((c) => (
                         <option key={c}>{c}</option>
                       ))}
                     </Select>
                   </Field>
-                  <div className="flex-1" />
+                  <Field label="Effective from" hint="Blank = now" className="flex-1">
+                    <Input
+                      type="date"
+                      min={today()}
+                      value={p.effectiveFrom ? p.effectiveFrom.slice(0, 10) : ''}
+                      onChange={(e) => setPlan(i, { effectiveFrom: e.target.value && e.target.value > today() ? new Date(`${e.target.value}T00:00:00Z`).toISOString() : undefined })}
+                    />
+                  </Field>
                 </div>
+                <div className="mt-[12px] flex items-center justify-between">
+                  <span className="vf-muted text-[13px]">{p.published === false ? 'Prices hidden: plan cannot be bought' : 'Prices published to the website and checkout'}</span>
+                  <Switch checked={p.published !== false} onChange={(v) => setPlan(i, { published: v })} label={`${p.name} prices published`} />
+                </div>
+                {p.scheduled?.monthly || p.scheduled?.annual ? (
+                  <div className="vf-muted mt-[8px] text-[12px]">
+                    Scheduled: {p.scheduled.monthly ? `monthly ${p.scheduled.monthly.amount} from ${p.scheduled.monthly.effectiveFrom.slice(0, 10)}` : ''}
+                    {p.scheduled.monthly && p.scheduled.annual ? ' · ' : ''}
+                    {p.scheduled.annual ? `annual ${p.scheduled.annual.amount} from ${p.scheduled.annual.effectiveFrom.slice(0, 10)}` : ''}
+                  </div>
+                ) : null}
+                {!p.monthly && !p.annual ? <div className="vf-muted mt-[8px] text-[12px]">No price set: the website shows &quot;Price not available yet&quot; and checkout is refused.</div> : null}
+                {p.suggestedAnnual && !p.annual ? <div className="vf-muted mt-[4px] text-[12px]">Suggested annual price: {p.suggestedAnnual}</div> : null}
               </section>
             ))}
           </div>
@@ -153,8 +173,51 @@ export function PlansPage() {
           </div>
         </>
       )}
+      <PriceHistory />
       <HistoryDialog open={history} onClose={() => setHistory(false)} filter={/price|plan|trial/i} />
     </>
+  );
+}
+
+const CURRENCIES = ['USD', 'NGN', 'GHS', 'KES', 'ZAR'];
+const today = () => new Date().toISOString().slice(0, 10);
+
+/** PricingHistory rows: every plan, price and settings change with who made it and when it takes effect. */
+function PriceHistory() {
+  const { data } = useQuery({ queryKey: ['pricing-history'], queryFn: adminService.pricingHistory });
+  const fmt = (v: unknown) => {
+    if (!v || typeof v !== 'object') return '-';
+    const o = v as Record<string, unknown>;
+    if (typeof o.amountMinor === 'number') return `${(o.amountMinor / 100).toFixed(2)} ${String(o.currency ?? '')}`;
+    if (o.unpublished) return 'unpublished';
+    return Object.entries(o)
+      .slice(0, 3)
+      .map(([k, x]) => `${k}: ${String(x)}`)
+      .join(', ');
+  };
+  return (
+    <section className="vf-card mt-[20px]" aria-label="Price history">
+      <CardHead title="Price history" />
+      {!data?.length ? (
+        <div className="vf-muted text-[13px]">No price changes yet. Past payments always keep the price that was agreed at checkout.</div>
+      ) : (
+        <ul className="m-0 list-none p-0">
+          {data.slice(0, 20).map((h) => (
+            <li key={h.id} className="flex flex-wrap gap-x-[12px] border-t border-line py-[8px] text-[13px]">
+              <span className="font-semibold">{h.plan ?? 'Settings'}</span>
+              <span>{h.change}</span>
+              <span className="vf-muted">
+                {fmt(h.before)} to {fmt(h.after)}
+              </span>
+              <span className="vf-muted">{h.effectiveFrom ? `effective ${h.effectiveFrom.slice(0, 10)}` : ''}</span>
+              <span className="vf-muted ml-auto">
+                {h.admin} · {h.at.slice(0, 16).replace('T', ' ')}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 

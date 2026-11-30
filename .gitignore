@@ -19,3 +19,8 @@ tests/**/__screenshots__/actual/
 tests/reference/
 tests/compare/
 tests/report/
+
+# packaged deliverables (python scripts/package-zips.py)
+dist-zips/
+tests/test-results-live/
+tests/report/live-results.json

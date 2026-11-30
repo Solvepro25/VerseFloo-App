@@ -1,7 +1,7 @@
 'use client';
 
 import type { Billing, Plan, PlanId } from '@versefloo/api-types';
-import { isPlaceholder } from '@versefloo/config';
+import { PRICE_UNAVAILABLE } from '@versefloo/config';
 import { Segmented, Skeleton, cx } from '@versefloo/ui';
 
 const summary = (p: Plan) =>
@@ -20,7 +20,7 @@ export function BillingToggle({ value, onChange, className }: { value: Billing; 
       itemClassName="py-[8px]"
       options={[
         { value: 'monthly', label: 'Monthly' },
-        { value: 'annual', label: 'Annual · 2 months free' },
+        { value: 'annual', label: 'Annual' },
       ]}
     />
   );
@@ -51,6 +51,7 @@ export function PlanRadios({
       {plans.map((p) => {
         const checked = p.id === value;
         const price = priceOf(p, billing);
+        const unavailable = !price;
         return (
           <label
             key={p.id}
@@ -64,6 +65,7 @@ export function PlanRadios({
               name="plan"
               value={p.id}
               checked={checked}
+              aria-describedby={unavailable ? `${p.id}-unavailable` : undefined}
               onChange={() => onChange(p.id)}
               className="m-0 h-[20px] w-[20px] flex-none accent-navy"
             />
@@ -72,8 +74,10 @@ export function PlanRadios({
               <div className="vf-muted">{summary(p)}</div>
             </div>
             <div className="text-right">
-              <div className={cx('font-bold', isPlaceholder(price) ? 'text-[15px]' : 'text-[18px]')}>{price}</div>
-              <div className="vf-muted">{billing === 'monthly' ? 'per month' : 'per year'}</div>
+              <div id={unavailable ? `${p.id}-unavailable` : undefined} className={cx('font-bold', unavailable ? 'text-[13px] text-muted-2' : 'text-[18px]')}>
+                {price ?? PRICE_UNAVAILABLE}
+              </div>
+              {unavailable ? null : <div className="vf-muted">{billing === 'monthly' ? 'per month' : 'per year'}</div>}
             </div>
           </label>
         );

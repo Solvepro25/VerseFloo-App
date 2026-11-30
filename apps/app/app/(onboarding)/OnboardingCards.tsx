@@ -74,7 +74,7 @@ export function TrialEnded() {
         Continue to payment
       </Button>
       <MutationError error={error} action="Starting payment" />
-      <div className="vf-muted mt-[12px] text-center text-[13px]">You will pay securely with Google Pay through Paystack.</div>
+      <div className="vf-muted mt-[12px] text-center text-[13px]">You will pay securely through Paystack (card, or Google Pay where your device supports it).</div>
     </div>
   );
 }

@@ -51,52 +51,40 @@ export const appLinks = {
   startTrialWithPlan: (plan: string) => `${urls.app}/setup?plan=${encodeURIComponent(plan)}`,
 } as const;
 
-/** NEXT_PUBLIC_USE_MOCKS=true selects the mock service adapters. */
-export const useMocks = process.env.NEXT_PUBLIC_USE_MOCKS === 'true';
+/**
+ * API mode. "live" (the default) talks to the VerseFloo API. "mock" uses the demo adapters and is for
+ * development and tests only: it never fakes payments, email, speech or Bible text.
+ * NEXT_PUBLIC_USE_MOCKS=true is still accepted as an alias for mock mode.
+ */
+export const apiMode: 'live' | 'mock' = process.env.NEXT_PUBLIC_API_MODE === 'mock' || process.env.NEXT_PUBLIC_USE_MOCKS === 'true' ? 'mock' : 'live';
+export const useMocks = apiMode === 'mock';
+
+/** WebSocket base (wss://api.versefloo.com). Falls back to the API URL with ws(s)://. */
+export const wsUrl = (process.env.NEXT_PUBLIC_WS_URL ?? process.env.NEXT_PUBLIC_REALTIME_URL ?? urls.api.replace(/^http/, 'ws')).replace(/\/$/, '');
+
+export const contact = {
+  support: brand.supportEmail,
+  /** Transactional sender used by the API. Never shown as a reply address. */
+  noReply: 'no-reply@versefloo.com',
+} as const;
 
 export const pricing = {
-  currency: 'USD',
-  trial: { days: 7, hours: 1, bibleVersions: 1 },
+  trial: { days: 7, hours: 1, bibleVersions: 1, versionCode: 'KJV' },
 } as const;
 
 export type PlanId = 'starter' | 'growth' | 'ministry';
 
 /**
- * Plan catalogue as shown in the design. Prices that the design leaves as "[YOUR PRICE]"
- * stay flagged until set (env or admin "Plans and pricing").
+ * Plan STRUCTURE only (names, allowances, features) used while the API is loading or unreachable.
+ * There are deliberately no prices here: prices live in the database, are edited by Super Admins in
+ * "Plans and pricing" and are read from GET /v1/public/plans. Without a published price a plan shows
+ * "Price not available yet" and cannot be bought.
  */
-export const plans: ReadonlyArray<{
-  id: PlanId;
-  name: string;
-  monthly: string;
-  annual: string;
-  hours: number;
-  features: readonly string[];
-  popular?: boolean;
-}> = [
-  {
-    id: 'starter',
-    name: 'Starter',
-    monthly: placeholder('$29.99', process.env.NEXT_PUBLIC_PRICE_STARTER_MONTHLY),
-    annual: placeholder('[YOUR PRICE]', process.env.NEXT_PUBLIC_PRICE_STARTER_ANNUAL),
-    hours: 12,
-    features: ['12 talk hours each month', '5 Bible versions', 'Unlimited songs from the shared library', 'One active device'],
-  },
-  {
-    id: 'growth',
-    name: 'Growth',
-    monthly: placeholder('[YOUR PRICE]', process.env.NEXT_PUBLIC_PRICE_GROWTH_MONTHLY),
-    annual: placeholder('[YOUR PRICE]', process.env.NEXT_PUBLIC_PRICE_GROWTH_ANNUAL),
-    hours: 30,
-    popular: true,
-    features: ['30 talk hours each month', '15 Bible versions', 'Unlimited songs from the shared library', 'One active device'],
-  },
-  {
-    id: 'ministry',
-    name: 'Ministry',
-    monthly: placeholder('[YOUR PRICE]', process.env.NEXT_PUBLIC_PRICE_MINISTRY_MONTHLY),
-    annual: placeholder('[YOUR PRICE]', process.env.NEXT_PUBLIC_PRICE_MINISTRY_ANNUAL),
-    hours: 80,
-    features: ['80 talk hours each month (fair use)', 'All available Bible versions', 'Unlimited songs from the shared library', 'One active device'],
-  },
+export const planStructure: ReadonlyArray<{ id: PlanId; name: string; hours: number; versions: number | 'all'; features: readonly string[]; popular?: boolean }> = [
+  { id: 'starter', name: 'Starter', hours: 12, versions: 5, features: ['12 talk hours each month', '5 Bible versions', 'Unlimited songs from the shared library', 'One active device'] },
+  { id: 'growth', name: 'Growth', hours: 30, versions: 15, popular: true, features: ['30 talk hours each month', '15 Bible versions', 'Unlimited songs from the shared library', 'One active device'] },
+  { id: 'ministry', name: 'Ministry', hours: 80, versions: 'all', features: ['80 talk hours each month (fair use)', 'All available Bible versions', 'Unlimited songs from the shared library', 'One active device'] },
 ];
+
+/** Shown wherever a plan has no published price. */
+export const PRICE_UNAVAILABLE = 'Price not available yet';

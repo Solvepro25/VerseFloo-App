@@ -36,7 +36,7 @@ export function LoginForm() {
       <Field label="Password" error={errors.password?.message} className="mt-[14px]">
         <Input type="password" autoComplete="current-password" invalid={!!errors.password} {...register('password')} />
       </Field>
-      <Field label="Authenticator code" error={errors.code?.message} className="mt-[14px]">
+      <Field label="Authenticator code" error={errors.code?.message} hint="First sign-in after an invitation? Leave this empty; you will set up the app next." className="mt-[14px]">
         <Input type="text" inputMode="numeric" autoComplete="one-time-code" invalid={!!errors.code} {...register('code')} />
       </Field>
       <Button type="submit" variant="dark" size="lg" block loading={login.isPending} className="mt-[22px]">
