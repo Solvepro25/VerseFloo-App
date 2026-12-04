@@ -6,6 +6,7 @@ import { sha256 } from '../lib/crypto.js';
 import { db } from '../lib/db.js';
 import { channels, publish } from '../realtime/bus.js';
 import { revokeUserSessions } from '../http/sessions.js';
+import { revokeConnections } from '../modules/obs/connections.js';
 import { pricingSettings } from './pricing.js';
 
 /** Fingerprint = SHA-256(client device id + browser family + OS). The raw id never leaves the hash. */
@@ -66,5 +67,6 @@ export async function activateDevice(userId: string, deviceId: string, kind: 'SE
 export async function resetDevices(userId: string) {
   await db().device.updateMany({ where: { userId, active: true }, data: { active: false, revokedAt: new Date() } });
   await revokeUserSessions(userId, 'admin-reset-device');
+  await revokeConnections({ userId }, 'admin-reset-device', { actorType: 'SYSTEM', actorId: null, actorLabel: 'device reset' });
   await publish(channels.control(userId), { type: 'force_logout', deviceId: null, reason: 'admin-reset' });
 }

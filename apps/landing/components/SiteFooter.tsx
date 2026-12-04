@@ -43,6 +43,7 @@ export function SiteFooter() {
             </li>
             <li><Link className={linkClass} href="/#support">Contact us</Link></li>
             <li><Link className={linkClass} href="/#faq">FAQ</Link></li>
+            <li><Link className={linkClass} href="/obs">OBS Studio</Link></li>
           </Col>
           <Col title="Legal">
             <li><Link className={linkClass} href="/privacy">Privacy Policy</Link></li>

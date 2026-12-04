@@ -201,6 +201,9 @@ export function Settings() {
                     <span className="lg:hidden">Lost or broken?</span>
                     <span className="hidden lg:inline">Lost or broken device?</span>
                   </Link>
+                  <Link href="/integrations/obs" className={cx(textLinkClass, 'text-[12px] lg:text-[13px]')}>
+                    OBS Studio
+                  </Link>
                 </div>
               </Card>
             </div>

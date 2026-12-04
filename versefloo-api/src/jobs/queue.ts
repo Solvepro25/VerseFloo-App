@@ -24,7 +24,8 @@ export type MaintenanceName =
   | 'health-checks'
   | 'bible-cache-refresh'
   | 'otp-session-cleanup'
-  | 'export-cleanup';
+  | 'export-cleanup'
+  | 'obs-cleanup';
 
 export type JobName = TaskName | MaintenanceName;
 export type Processor = (data: Record<string, unknown>) => Promise<unknown>;

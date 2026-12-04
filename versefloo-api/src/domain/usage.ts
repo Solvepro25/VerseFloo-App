@@ -72,3 +72,34 @@ export function meteredSeconds(startedAt: Date, endedAt: Date, lastAudioAt: Date
   if (lastAudioAt) end = Math.min(end, lastAudioAt.getTime() + idleTimeoutSeconds * 1000);
   return Math.max(0, Math.round((end - startedAt.getTime()) / 1000));
 }
+
+/**
+ * Talk time for one live session that can move between present-only and listening. Only listening
+ * periods count, and each is capped at its last audio plus the idle timeout. However many clients
+ * are attached, a session has one clock, so usage is never counted twice.
+ */
+export class TalkClock {
+  private finished = 0;
+  private period: { startedAt: Date; lastAudioAt: Date } | null = null;
+
+  constructor(private idleTimeoutSeconds: number) {}
+
+  /** Does nothing if a listening period is already running (for example during a handover). */
+  start(at: Date): void {
+    this.period ??= { startedAt: at, lastAudioAt: at };
+  }
+
+  audio(at: Date): void {
+    if (this.period) this.period.lastAudioAt = at;
+  }
+
+  stop(at: Date): void {
+    if (!this.period) return;
+    this.finished += meteredSeconds(this.period.startedAt, at, this.period.lastAudioAt, this.idleTimeoutSeconds);
+    this.period = null;
+  }
+
+  seconds(now: Date): number {
+    return this.finished + (this.period ? meteredSeconds(this.period.startedAt, now, this.period.lastAudioAt, this.idleTimeoutSeconds) : 0);
+  }
+}

@@ -1,4 +1,6 @@
 /** Data export (BullMQ → ZIP in storage → emailed link) and deletion (email code + explicit confirmation). */
+import { channels, publish } from '../realtime/bus.js';
+import { revokeConnections } from './obs/connections.js';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { audit } from '../lib/audit.js';
@@ -49,6 +51,8 @@ export function dataRightsRoutes(app: FastifyInstance) {
       if (await db().deletionRequest.findFirst({ where: { userId: user.id, status: 'PENDING' } })) throw errors.conflict('Deletion is already in progress.');
       const r = await db().deletionRequest.create({ data: { userId: user.id } });
       await db().session.updateMany({ where: { userId: user.id, revokedAt: null }, data: { revokedAt: new Date(), revokedReason: 'account-deletion' } });
+      await revokeConnections({ userId: user.id }, 'account-deletion', { actorType: 'USER', actorId: user.id, actorLabel: user.email });
+      await publish(channels.control(user.id), { type: 'force_logout', deviceId: null, reason: 'account-deletion' });
       await audit({ actorType: 'USER', actorId: user.id, actorLabel: user.email, action: 'data.deletion_confirmed', targetType: 'User', targetId: user.id });
       await enqueue('data-deletion', { requestId: r.id }, { jobId: `deletion-${r.id}` });
       clearUserCookies(reply);

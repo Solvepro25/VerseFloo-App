@@ -1,5 +1,6 @@
 /** Account settings, presentation settings, usage, service history and in-app support. */
 import type { FastifyInstance } from 'fastify';
+import type { User } from '@prisma/client';
 import { z } from 'zod';
 import { audit } from '../lib/audit.js';
 import { db } from '../lib/db.js';
@@ -7,7 +8,8 @@ import { errors } from '../lib/errors.js';
 import { cleanLine, cleanText } from '../lib/sanitize.js';
 import { hit } from '../lib/redis.js';
 import { route, IdParams } from '../http/route.js';
-import { Account, AudienceTheme, Presentation, Usage } from '../http/schemas.js';
+import { Account, AppearanceSettings, AudienceTheme, Presentation, Usage } from '../http/schemas.js';
+import { reloadLiveSettings } from '../live/link.js';
 import { accountView, usageFor } from '../services/accounts.js';
 import { cycleBounds } from '../domain/usage.js';
 
@@ -27,6 +29,11 @@ function fmtDuration(seconds: number) {
   const h = Math.floor(seconds / 3600);
   const m = Math.round((seconds % 3600) / 60);
   return h ? `${h} h ${m} min` : `${m} min`;
+}
+
+function presentationView(u: User) {
+  const appearance = AppearanceSettings.safeParse(u.presentationAppearance);
+  return { theme: accountView(u).theme, ...(u.microphoneId ? { microphoneId: u.microphoneId } : {}), autoShow: u.autoShow, language: u.presentationLanguage, ...(appearance.success ? { appearance: appearance.data } : {}) };
 }
 
 export function accountRoutes(app: FastifyInstance) {
@@ -53,14 +60,15 @@ export function accountRoutes(app: FastifyInstance) {
 
   route(app, { method: 'GET', url: '/v1/settings/presentation', auth: 'user', tags: ['account'], summary: 'Audience theme, microphone, auto-show, language', response: Presentation }, async ({ user }) => {
     const u = await db().user.findUniqueOrThrow({ where: { id: user.id } });
-    return { theme: accountView(u).theme, ...(u.microphoneId ? { microphoneId: u.microphoneId } : {}), autoShow: u.autoShow, language: u.presentationLanguage };
+    return presentationView(u);
   });
 
   route(app, { method: 'PUT', url: '/v1/settings/presentation', auth: 'user', tags: ['account'], summary: 'Save presentation settings', body: Presentation, response: Presentation }, async ({ user, body }) => {
     const lang = await db().languageSupport.findFirst({ where: { name: body.language } });
     if (lang && !lang.enabled) throw errors.validation(`${body.language} is not available yet.`, { language: 'Not available' });
-    const u = await db().user.update({ where: { id: user.id }, data: { audienceTheme: body.theme, microphoneId: body.microphoneId ?? null, autoShow: body.autoShow, presentationLanguage: body.language } });
-    return { theme: accountView(u).theme, ...(u.microphoneId ? { microphoneId: u.microphoneId } : {}), autoShow: u.autoShow, language: u.presentationLanguage };
+    const u = await db().user.update({ where: { id: user.id }, data: { audienceTheme: body.theme, microphoneId: body.microphoneId ?? null, autoShow: body.autoShow, presentationLanguage: body.language, ...(body.appearance ? { presentationAppearance: body.appearance } : {}) } });
+    if (body.appearance) await reloadLiveSettings(user.id);
+    return presentationView(u);
   });
 
   route(app, { method: 'GET', url: '/v1/usage', auth: 'user', tags: ['usage'], summary: 'Talk-time used in the current cycle', response: Usage }, async ({ user }) => usageFor(user.id));

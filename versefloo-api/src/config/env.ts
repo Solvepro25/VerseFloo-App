@@ -93,6 +93,11 @@ export const EnvSchema = z.object({
   LIVE_IDLE_TIMEOUT_SECONDS: z.coerce.number().int().min(10).default(300),
   LIVE_RESUME_GRACE_SECONDS: z.coerce.number().int().min(5).default(45),
 
+  // OBS Studio
+  OBS_MAX_CONNECTIONS: z.coerce.number().int().min(1).max(50).default(5),
+  OBS_ACCESS_TOKEN_MINUTES: z.coerce.number().int().min(5).max(1440).default(60),
+  OBS_REFRESH_TOKEN_DAYS: z.coerce.number().int().min(1).max(365).default(90),
+
   // Bible
   API_BIBLE_MODE: mode,
   API_BIBLE_KEY: z.string().default(''),

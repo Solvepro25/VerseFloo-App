@@ -42,6 +42,7 @@ export const siteLinks = {
   privacy: `${urls.site}/privacy`,
   terms: `${urls.site}/terms`,
   refund: `${urls.site}/refund`,
+  obs: `${urls.site}/obs`,
 } as const;
 
 export const appLinks = {

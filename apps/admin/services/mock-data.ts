@@ -9,6 +9,10 @@ import type {
   LanguageRow,
   LegalDraft,
   LegalSlug,
+  ObsAdminConnections,
+  ObsAdminEvent,
+  ObsAdminOverview,
+  ObsAdminRelease,
   Overview,
   PricingSettings,
   ProviderSettings,
@@ -301,4 +305,31 @@ const audit: AuditEntry[] = [
   { id: 'a8', time: 'Nov 4, 14:09', admin: 'Ada O.', action: 'Payment override', target: 'VF-4A1D07', change: 'Pending → Verified (reason added)', ip: '102.89.x.x' },
 ];
 
-export const demo = { customers, payments, paymentKpis, overview, pricing, coverage, translations, songReviews, takedowns, providers, inbox, languages, team, seo, legal, health, bibleSource, audit };
+/** Made-up examples for demo mode. The release is an unpublished draft with no files. */
+const obs: { overview: ObsAdminOverview; connections: ObsAdminConnections; events: ObsAdminEvent[]; releases: ObsAdminRelease[] } = {
+  overview: {
+    connections: 1,
+    online: 1,
+    averageLatencyMs: 42,
+    pluginVersions: [{ label: '1.0.0', count: 1 }],
+    obsVersions: [{ label: '32.2.2', count: 1 }],
+    systems: [{ label: 'windows', count: 1 }],
+    errors24h: [{ label: 'auth_failed: invalid_grant', count: 1 }],
+    policy: { minimumPluginVersion: null, notice: null },
+  },
+  connections: {
+    total: 1,
+    items: [
+      { id: 'demo-obs', userId: 'demo', church: 'Grace Chapel', clientName: 'Sound desk PC', os: 'windows', osVersion: '11', arch: 'x64', obsVersion: '32.2.2', pluginVersion: '1.0.0', online: true, latencyMs: 42, status: 'ACTIVE', revokedReason: null, createdAt: '2026-11-29T09:00:00.000Z', lastActiveAt: '2026-11-30T10:42:00.000Z' },
+    ],
+  },
+  events: [
+    { id: 'e1', at: '2026-11-30T10:40:00.000Z', kind: 'connected', code: null, userId: 'demo', connectionId: 'demo-obs', pluginVersion: '1.0.0', obsVersion: '32.2.2', os: 'windows' },
+    { id: 'e2', at: '2026-11-30T09:12:00.000Z', kind: 'auth_failed', code: 'invalid_grant', userId: null, connectionId: null, pluginVersion: '1.0.0', obsVersion: '32.2.2', os: 'windows' },
+  ],
+  releases: [
+    { id: 'demo-release', version: '0.9.0', support: 'SUPPORTED', published: false, minObsVersion: '32.0.0', maxObsVersion: null, notes: '', knownIssues: '', artifacts: [], publishedAt: null, createdAt: '2026-11-28T09:00:00.000Z', updatedAt: '2026-11-28T09:00:00.000Z' },
+  ],
+};
+
+export const demo = { customers, payments, paymentKpis, overview, pricing, coverage, translations, songReviews, takedowns, providers, inbox, languages, team, seo, legal, health, bibleSource, audit, obs };

@@ -9,6 +9,7 @@ import { Button, IconMail, useToast } from '@versefloo/ui';
 import { OtpInput } from '@/components/common/OtpInput';
 import { MutationError } from '@/components/common/States';
 import { clearPending, getPending } from '@/lib/pending';
+import { safeNext } from '@/lib/safe-next';
 import { accountService, authService, isDemo } from '@/services';
 
 /** Design 28 (desktop) / 3 (tablet): "Step 2 of 2 · Confirm your email". */
@@ -48,7 +49,7 @@ export function ConfirmEmail() {
     setBusy(true);
     try {
       const res = await authService.verifyCode({ email, code, intent: getPending()?.intent === 'trial' ? 'trial' : 'signin' });
-      const next = getPending()?.next;
+      const next = safeNext(getPending()?.next);
       clearPending();
       router.replace(next || `/${res.next}`);
     } catch (e) {

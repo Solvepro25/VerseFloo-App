@@ -17,6 +17,11 @@ import {
   LanguageRow,
   LegalDraft,
   NotConnectedError,
+  ObsAdminConnections,
+  ObsAdminEvent,
+  ObsAdminOverview,
+  ObsAdminRelease,
+  ObsPolicy,
   Overview,
   PaymentList,
   PricingHistoryEntry,
@@ -33,6 +38,7 @@ import {
   type AdminLoginRequest,
   type CustomerAction,
   type LegalSlug,
+  type ObsReleaseInput,
   type PaymentOverrideRequest,
   type RecoveryLoginRequest,
   type StaffRole,
@@ -65,6 +71,10 @@ export interface AdminService {
   health(): Promise<Health>;
   bibleSource(code: string): Promise<BibleSource>;
   audit(): Promise<AuditEntry[]>;
+  obsOverview(): Promise<ObsAdminOverview>;
+  obsConnections(): Promise<ObsAdminConnections>;
+  obsEvents(): Promise<ObsAdminEvent[]>;
+  obsReleases(): Promise<ObsAdminRelease[]>;
   // writes
   customerAction(id: string, action: CustomerAction): Promise<Customer>;
   overridePayment(input: PaymentOverrideRequest): Promise<AdminPayment>;
@@ -95,6 +105,10 @@ export interface AdminService {
   publishLegal(slug: LegalSlug): Promise<LegalDraft>;
   saveBibleSource(input: BibleSource): Promise<BibleSource>;
   testBibleSource(code: string): Promise<BibleSource>;
+  revokeObsConnection(id: string, reason: string): Promise<void>;
+  saveObsPolicy(input: ObsPolicy): Promise<ObsPolicy>;
+  createObsRelease(input: ObsReleaseInput): Promise<ObsAdminRelease>;
+  updateObsRelease(id: string, input: ObsReleaseInput): Promise<ObsAdminRelease>;
 }
 
 const api = <T extends z.ZodTypeAny>(path: string, schema: T, opts?: Parameters<typeof apiRequest>[3]) => apiRequest(urls.api, `/v1/admin${path}`, schema, opts);
@@ -168,6 +182,14 @@ const http: AdminService = {
   publishLegal: (slug) => api(`/legal/${slug}/publish`, LegalDraft, post('Publishing')),
   saveBibleSource: (b) => api(`/bible/sources/${b.code}`, BibleSource, put('Saving the Bible source', b)),
   testBibleSource: (code) => api(`/bible/sources/${code}/test`, BibleSource, post('Running tests')),
+  obsOverview: () => api('/obs/overview', ObsAdminOverview),
+  obsConnections: () => api('/obs/connections?pageSize=100', ObsAdminConnections),
+  obsEvents: async () => (await api('/obs/events', z.object({ items: z.array(ObsAdminEvent) }))).items,
+  obsReleases: async () => (await api('/obs/releases', z.object({ items: z.array(ObsAdminRelease) }))).items,
+  revokeObsConnection: (id, reason) => api(`/obs/connections/${encodeURIComponent(id)}/revoke`, Void, post('Revoking the connection', { reason })),
+  saveObsPolicy: (b) => api('/obs/policy', ObsPolicy, put('Saving the version rules', b)),
+  createObsRelease: (b) => api('/obs/releases', ObsAdminRelease, post('Saving the release', b)),
+  updateObsRelease: (id, b) => api(`/obs/releases/${encodeURIComponent(id)}`, ObsAdminRelease, { method: 'PATCH', body: b, action: 'Updating the release' }),
 };
 
 const wait = (ms = 250) => new Promise((r) => setTimeout(r, ms));
@@ -239,6 +261,14 @@ const mock: AdminService = {
   publishLegal: refuse('Publishing'),
   saveBibleSource: refuse('Saving the Bible source'),
   testBibleSource: refuse('Running tests'),
+  obsOverview: read(demo.obs.overview),
+  obsConnections: read(demo.obs.connections),
+  obsEvents: read(demo.obs.events),
+  obsReleases: read(demo.obs.releases),
+  revokeObsConnection: refuse('Revoking the connection'),
+  saveObsPolicy: refuse('Saving the version rules'),
+  createObsRelease: refuse('Saving the release'),
+  updateObsRelease: refuse('Updating the release'),
 };
 
 export const isDemo = useMocks || !urls.api;

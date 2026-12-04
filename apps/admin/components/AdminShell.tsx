@@ -18,6 +18,7 @@ import {
   IconInbox,
   IconList,
   IconMenu,
+  IconMonitor,
   IconMusic,
   IconSearch,
   IconCpu,
@@ -69,6 +70,7 @@ const GROUPS: Array<{ title: string | null; items: Item[] }> = [
       { href: '/health', label: 'System health', icon: IconActivity, perm: 'health.view' },
       { href: '/audit-log', label: 'Audit log', icon: IconList, perm: 'audit.view' },
       { href: '/team', label: 'Admin team', icon: IconShield, perm: 'team.manage' },
+      { href: '/obs', label: 'OBS Studio', icon: IconMonitor, perm: 'obs.view' },
     ],
   },
 ];

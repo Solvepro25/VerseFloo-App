@@ -171,6 +171,28 @@ export const Usage = z.object({
 
 export const AudienceLink = z.object({ code: z.string(), url: z.string().url(), wsUrl: z.string() });
 
-export const Presentation = z.object({ theme: AudienceTheme, microphoneId: z.string().max(200).optional(), autoShow: z.boolean(), language: z.string() });
+const HexColor = z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Use a colour such as #FFFFFF');
+/** Shared look of the OBS sources. Every field is optional: a source uses its own default for the rest. */
+export const AppearanceSettings = z.strictObject({
+  theme: AudienceTheme.optional(),
+  lyricsTheme: AudienceTheme.optional(),
+  fontFamily: z.string().trim().min(1).max(80).regex(/^[\p{L}\p{N} ._-]+$/u, 'Use a plain font name').optional(),
+  fontSize: z.number().int().min(12).max(300).optional(),
+  align: z.enum(['left', 'center', 'right']).optional(),
+  textColor: HexColor.optional(),
+  backgroundColor: HexColor.optional(),
+  backgroundOpacity: z.number().min(0).max(1).optional(),
+  lineSpacing: z.number().min(0.8).max(3).optional(),
+  margin: z.number().int().min(0).max(500).optional(),
+  transition: z.enum(['none', 'fade']).optional(),
+  transitionMs: z.number().int().min(0).max(3000).optional(),
+  showReference: z.boolean().optional(),
+  showTranslation: z.boolean().optional(),
+  showAttribution: z.boolean().optional(),
+  showTitle: z.boolean().optional(),
+  showCredits: z.boolean().optional(),
+});
+
+export const Presentation = z.object({ theme: AudienceTheme, microphoneId: z.string().max(200).optional(), autoShow: z.boolean(), language: z.string(), appearance: AppearanceSettings.optional() });
 
 export const Ok = z.object({ ok: z.literal(true) });

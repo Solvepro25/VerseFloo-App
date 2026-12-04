@@ -25,11 +25,13 @@ import { bibleRoutes } from './modules/bibles.js';
 import { billingRoutes } from './modules/billing.js';
 import { dataRightsRoutes } from './modules/data-rights.js';
 import { deviceRoutes } from './modules/devices.js';
+import { obsRoutes } from './modules/obs/routes.js';
 import { publicRoutes } from './modules/public.js';
 import { songRoutes } from './modules/songs.js';
 import { adminAuthRoutes } from './modules/admin/auth.js';
 import { adminContentRoutes } from './modules/admin/content.js';
 import { adminCustomerRoutes } from './modules/admin/customers.js';
+import { adminObsRoutes } from './modules/admin/obs.js';
 import { adminPlatformRoutes } from './modules/admin/platform.js';
 import { adminPricingRoutes } from './modules/admin/pricing.js';
 import { liveRoutes } from './live/ws.js';
@@ -100,6 +102,7 @@ export async function buildApp(): Promise<FastifyInstance> {
       components: {
         securitySchemes: {
           userSession: { type: 'apiKey', in: 'cookie', name: e.SESSION_COOKIE_NAME },
+          obsToken: { type: 'http', scheme: 'bearer', description: 'Access token of an authorised OBS connection' },
           adminSession: { type: 'apiKey', in: 'cookie', name: e.ADMIN_SESSION_COOKIE_NAME },
         },
       },
@@ -146,11 +149,13 @@ export async function buildApp(): Promise<FastifyInstance> {
   songRoutes(app);
   dataRightsRoutes(app);
   liveRoutes(app);
+  obsRoutes(app);
   adminAuthRoutes(app);
   adminCustomerRoutes(app);
   adminPricingRoutes(app);
   adminContentRoutes(app);
   adminPlatformRoutes(app);
+  adminObsRoutes(app);
 
   return app;
 }

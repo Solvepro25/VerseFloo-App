@@ -1,0 +1,6 @@
+build*/
+release/
+.cmake_build_number
+cmake/.CMakeBuildNumber
+.deps/
+*.user

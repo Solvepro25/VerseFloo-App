@@ -14,6 +14,10 @@ import {
   Contribution,
   DataExport,
   DeviceState,
+  ObsAuthorization,
+  ObsConnections,
+  ObsDecision,
+  ObsLatestRelease,
   PaymentStatus,
   Plan,
   Receipt,
@@ -34,7 +38,7 @@ import {
 } from '@versefloo/api-types';
 import { deviceId, deviceLabel } from '@/lib/device';
 import { liveState } from '@/lib/live-client';
-import type { AccountService, AuthService, BillingService, ConsoleService, LibraryService, Usage } from './types';
+import type { AccountService, AuthService, BillingService, ConsoleService, LibraryService, ObsService, Usage } from './types';
 
 const api = <T extends z.ZodTypeAny>(path: string, schema: T, opts?: Parameters<typeof apiRequest>[3]) => apiRequest(urls.api, path, schema, opts);
 const Void = z.unknown().transform(() => undefined);
@@ -88,6 +92,15 @@ export const httpAccount: AccountService = {
   deleteData: (code) => api('/v1/data/delete/confirm', Void, post('Deleting your data', { code, confirm: true })),
   getUsage: () => api('/v1/usage', UsageSchema),
   sendSupportMessage: (message) => api('/v1/support/messages', z.object({ id: z.string(), receivedAt: z.string() }), post('Sending your message', { message })),
+};
+
+export const httpObs: ObsService = {
+  listConnections: () => api('/v1/obs/connections', ObsConnections),
+  disconnect: (id) => api(`/v1/obs/connections/${encodeURIComponent(id)}`, Void, { method: 'DELETE', action: 'Disconnecting OBS Studio' }),
+  disconnectAll: () => api('/v1/obs/connections', Void, { method: 'DELETE', action: 'Disconnecting OBS Studio' }),
+  getAuthorization: (userCode) => api(`/v1/obs/device-authorization/status?userCode=${encodeURIComponent(userCode)}`, ObsAuthorization),
+  decide: (userCode, decision) => api(`/v1/obs/device-authorization/${decision}`, ObsDecision, post('Connecting OBS Studio', { userCode })),
+  getLatestRelease: async () => (await api('/v1/obs/releases/latest', ObsLatestRelease)).release,
 };
 
 export const httpBilling: BillingService = {

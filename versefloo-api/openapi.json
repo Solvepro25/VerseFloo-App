@@ -12,6 +12,11 @@
         "in": "cookie",
         "name": "vf_session"
       },
+      "obsToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Access token of an authorised OBS connection"
+      },
       "adminSession": {
         "type": "apiKey",
         "in": "cookie",
@@ -2288,6 +2293,97 @@
                     },
                     "language": {
                       "type": "string"
+                    },
+                    "appearance": {
+                      "type": "object",
+                      "properties": {
+                        "theme": {
+                          "type": "string",
+                          "enum": [
+                            "classic",
+                            "light",
+                            "high-contrast"
+                          ]
+                        },
+                        "lyricsTheme": {
+                          "type": "string",
+                          "enum": [
+                            "classic",
+                            "light",
+                            "high-contrast"
+                          ]
+                        },
+                        "fontFamily": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80,
+                          "pattern": "^[\\p{L}\\p{N} ._-]+$"
+                        },
+                        "fontSize": {
+                          "type": "integer",
+                          "minimum": 12,
+                          "maximum": 300
+                        },
+                        "align": {
+                          "type": "string",
+                          "enum": [
+                            "left",
+                            "center",
+                            "right"
+                          ]
+                        },
+                        "textColor": {
+                          "type": "string",
+                          "pattern": "^#[0-9A-Fa-f]{6}$"
+                        },
+                        "backgroundColor": {
+                          "type": "string",
+                          "pattern": "^#[0-9A-Fa-f]{6}$"
+                        },
+                        "backgroundOpacity": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "lineSpacing": {
+                          "type": "number",
+                          "minimum": 0.8,
+                          "maximum": 3
+                        },
+                        "margin": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 500
+                        },
+                        "transition": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "fade"
+                          ]
+                        },
+                        "transitionMs": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 3000
+                        },
+                        "showReference": {
+                          "type": "boolean"
+                        },
+                        "showTranslation": {
+                          "type": "boolean"
+                        },
+                        "showAttribution": {
+                          "type": "boolean"
+                        },
+                        "showTitle": {
+                          "type": "boolean"
+                        },
+                        "showCredits": {
+                          "type": "boolean"
+                        }
+                      },
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -2330,6 +2426,97 @@
                   },
                   "language": {
                     "type": "string"
+                  },
+                  "appearance": {
+                    "type": "object",
+                    "properties": {
+                      "theme": {
+                        "type": "string",
+                        "enum": [
+                          "classic",
+                          "light",
+                          "high-contrast"
+                        ]
+                      },
+                      "lyricsTheme": {
+                        "type": "string",
+                        "enum": [
+                          "classic",
+                          "light",
+                          "high-contrast"
+                        ]
+                      },
+                      "fontFamily": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 80,
+                        "pattern": "^[\\p{L}\\p{N} ._-]+$"
+                      },
+                      "fontSize": {
+                        "type": "integer",
+                        "minimum": 12,
+                        "maximum": 300
+                      },
+                      "align": {
+                        "type": "string",
+                        "enum": [
+                          "left",
+                          "center",
+                          "right"
+                        ]
+                      },
+                      "textColor": {
+                        "type": "string",
+                        "pattern": "^#[0-9A-Fa-f]{6}$"
+                      },
+                      "backgroundColor": {
+                        "type": "string",
+                        "pattern": "^#[0-9A-Fa-f]{6}$"
+                      },
+                      "backgroundOpacity": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "lineSpacing": {
+                        "type": "number",
+                        "minimum": 0.8,
+                        "maximum": 3
+                      },
+                      "margin": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 500
+                      },
+                      "transition": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "fade"
+                        ]
+                      },
+                      "transitionMs": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 3000
+                      },
+                      "showReference": {
+                        "type": "boolean"
+                      },
+                      "showTranslation": {
+                        "type": "boolean"
+                      },
+                      "showAttribution": {
+                        "type": "boolean"
+                      },
+                      "showTitle": {
+                        "type": "boolean"
+                      },
+                      "showCredits": {
+                        "type": "boolean"
+                      }
+                    },
+                    "additionalProperties": false
                   }
                 },
                 "required": [
@@ -2371,6 +2558,97 @@
                     },
                     "language": {
                       "type": "string"
+                    },
+                    "appearance": {
+                      "type": "object",
+                      "properties": {
+                        "theme": {
+                          "type": "string",
+                          "enum": [
+                            "classic",
+                            "light",
+                            "high-contrast"
+                          ]
+                        },
+                        "lyricsTheme": {
+                          "type": "string",
+                          "enum": [
+                            "classic",
+                            "light",
+                            "high-contrast"
+                          ]
+                        },
+                        "fontFamily": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80,
+                          "pattern": "^[\\p{L}\\p{N} ._-]+$"
+                        },
+                        "fontSize": {
+                          "type": "integer",
+                          "minimum": 12,
+                          "maximum": 300
+                        },
+                        "align": {
+                          "type": "string",
+                          "enum": [
+                            "left",
+                            "center",
+                            "right"
+                          ]
+                        },
+                        "textColor": {
+                          "type": "string",
+                          "pattern": "^#[0-9A-Fa-f]{6}$"
+                        },
+                        "backgroundColor": {
+                          "type": "string",
+                          "pattern": "^#[0-9A-Fa-f]{6}$"
+                        },
+                        "backgroundOpacity": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        },
+                        "lineSpacing": {
+                          "type": "number",
+                          "minimum": 0.8,
+                          "maximum": 3
+                        },
+                        "margin": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 500
+                        },
+                        "transition": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "fade"
+                          ]
+                        },
+                        "transitionMs": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 3000
+                        },
+                        "showReference": {
+                          "type": "boolean"
+                        },
+                        "showTranslation": {
+                          "type": "boolean"
+                        },
+                        "showAttribution": {
+                          "type": "boolean"
+                        },
+                        "showTitle": {
+                          "type": "boolean"
+                        },
+                        "showCredits": {
+                          "type": "boolean"
+                        }
+                      },
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -5396,6 +5674,1495 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/v1/obs/device-authorization": {
+      "post": {
+        "summary": "Start OBS sign-in: returns a device code, a user code and the approval page",
+        "tags": [
+          "obs"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "clientName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  },
+                  "os": {
+                    "type": "string",
+                    "enum": [
+                      "windows",
+                      "macos",
+                      "linux"
+                    ]
+                  },
+                  "osVersion": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "arch": {
+                    "type": "string",
+                    "enum": [
+                      "x64",
+                      "arm64"
+                    ]
+                  },
+                  "obsVersion": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "pluginVersion": {
+                    "type": "string",
+                    "maxLength": 40
+                  }
+                },
+                "required": [
+                  "clientName",
+                  "os",
+                  "arch",
+                  "obsVersion",
+                  "pluginVersion"
+                ]
+              }
+            }
+          }
+        },
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "deviceCode": {
+                      "type": "string"
+                    },
+                    "userCode": {
+                      "type": "string"
+                    },
+                    "verificationUri": {
+                      "type": "string"
+                    },
+                    "verificationUriComplete": {
+                      "type": "string"
+                    },
+                    "expiresIn": {
+                      "type": "number"
+                    },
+                    "interval": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "deviceCode",
+                    "userCode",
+                    "verificationUri",
+                    "verificationUriComplete",
+                    "expiresIn",
+                    "interval"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/obs/device-token": {
+      "post": {
+        "summary": "Poll for tokens after approval, or rotate tokens with a refresh token",
+        "tags": [
+          "obs"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "grantType": {
+                        "type": "string",
+                        "enum": [
+                          "urn:ietf:params:oauth:grant-type:device_code"
+                        ]
+                      },
+                      "deviceCode": {
+                        "type": "string",
+                        "minLength": 20,
+                        "maxLength": 100
+                      }
+                    },
+                    "required": [
+                      "grantType",
+                      "deviceCode"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "grantType": {
+                        "type": "string",
+                        "enum": [
+                          "refresh_token"
+                        ]
+                      },
+                      "refreshToken": {
+                        "type": "string",
+                        "minLength": 20,
+                        "maxLength": 100
+                      },
+                      "rotationKey": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{43,100}$"
+                      },
+                      "pluginVersion": {
+                        "type": "string",
+                        "maxLength": 40
+                      },
+                      "obsVersion": {
+                        "type": "string",
+                        "maxLength": 40
+                      }
+                    },
+                    "required": [
+                      "grantType",
+                      "refreshToken"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "tokenType": {
+                      "type": "string",
+                      "enum": [
+                        "Bearer"
+                      ]
+                    },
+                    "accessToken": {
+                      "type": "string"
+                    },
+                    "refreshToken": {
+                      "type": "string"
+                    },
+                    "expiresIn": {
+                      "type": "number"
+                    },
+                    "connectionId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "tokenType",
+                    "accessToken",
+                    "refreshToken",
+                    "expiresIn",
+                    "connectionId"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/obs/revoke": {
+      "post": {
+        "summary": "Disconnect: revoke the connection that owns this token",
+        "tags": [
+          "obs"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 20,
+                    "maxLength": 100
+                  }
+                },
+                "required": [
+                  "token"
+                ]
+              }
+            }
+          }
+        },
+        "security": [],
+        "responses": {
+          "204": {
+            "description": "No content"
+          }
+        }
+      }
+    },
+    "/v1/obs/device-authorization/status": {
+      "get": {
+        "summary": "Details of an OBS sign-in request, for the approval page",
+        "tags": [
+          "obs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 20
+            },
+            "in": "query",
+            "name": "userCode",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "userSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "approved",
+                        "denied",
+                        "expired"
+                      ]
+                    },
+                    "clientName": {
+                      "type": "string"
+                    },
+                    "os": {
+                      "type": "string"
+                    },
+                    "osVersion": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "arch": {
+                      "type": "string"
+                    },
+                    "obsVersion": {
+                      "type": "string"
+                    },
+                    "pluginVersion": {
+                      "type": "string"
+                    },
+                    "requestedAt": {
+                      "type": "string"
+                    },
+                    "expiresAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "clientName",
+                    "os",
+                    "osVersion",
+                    "arch",
+                    "obsVersion",
+                    "pluginVersion",
+                    "requestedAt",
+                    "expiresAt"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/obs/device-authorization/approve": {
+      "post": {
+        "summary": "Approve an OBS sign-in request",
+        "tags": [
+          "obs"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userCode": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 20
+                  }
+                },
+                "required": [
+                  "userCode"
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "userSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "approved",
+                        "denied"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/obs/device-authorization/deny": {
+      "post": {
+        "summary": "Deny an OBS sign-in request",
+        "tags": [
+          "obs"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userCode": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 20
+                  }
+                },
+                "required": [
+                  "userCode"
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "userSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "approved",
+                        "denied"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/obs/connections": {
+      "get": {
+        "summary": "Connected OBS installations",
+        "tags": [
+          "obs"
+        ],
+        "security": [
+          {
+            "userSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "clientName": {
+                            "type": "string"
+                          },
+                          "os": {
+                            "type": "string"
+                          },
+                          "osVersion": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "arch": {
+                            "type": "string"
+                          },
+                          "obsVersion": {
+                            "type": "string"
+                          },
+                          "pluginVersion": {
+                            "type": "string"
+                          },
+                          "online": {
+                            "type": "boolean"
+                          },
+                          "latencyMs": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "lastActiveAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "clientName",
+                          "os",
+                          "osVersion",
+                          "arch",
+                          "obsVersion",
+                          "pluginVersion",
+                          "online",
+                          "latencyMs",
+                          "createdAt",
+                          "lastActiveAt"
+                        ]
+                      }
+                    },
+                    "limit": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "limit"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Disconnect every OBS installation",
+        "tags": [
+          "obs"
+        ],
+        "security": [
+          {
+            "userSession": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          }
+        }
+      }
+    },
+    "/v1/obs/connections/{id}": {
+      "delete": {
+        "summary": "Disconnect one OBS installation",
+        "tags": [
+          "obs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "userSession": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          }
+        }
+      }
+    },
+    "/v1/obs/releases/latest": {
+      "get": {
+        "summary": "Latest compatible plugin release, or null",
+        "tags": [
+          "obs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "windows",
+                "macos",
+                "linux"
+              ]
+            },
+            "in": "query",
+            "name": "os",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "x64",
+                "arm64"
+              ]
+            },
+            "in": "query",
+            "name": "arch",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "in": "query",
+            "name": "obsVersion",
+            "required": false
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "release": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "version": {
+                              "type": "string"
+                            },
+                            "minObsVersion": {
+                              "type": "string"
+                            },
+                            "maxObsVersion": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "notes": {
+                              "type": "string"
+                            },
+                            "knownIssues": {
+                              "type": "string"
+                            },
+                            "publishedAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "artifacts": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "os": {
+                                    "type": "string",
+                                    "enum": [
+                                      "windows",
+                                      "macos",
+                                      "linux"
+                                    ]
+                                  },
+                                  "arch": {
+                                    "type": "string",
+                                    "enum": [
+                                      "x64",
+                                      "arm64"
+                                    ]
+                                  },
+                                  "variant": {
+                                    "type": "string",
+                                    "maxLength": 40
+                                  },
+                                  "url": {
+                                    "type": "string",
+                                    "maxLength": 500
+                                  },
+                                  "sha256": {
+                                    "type": "string",
+                                    "pattern": "^[0-9a-f]{64}$"
+                                  },
+                                  "sizeBytes": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "signed": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "os",
+                                  "arch",
+                                  "url",
+                                  "sha256",
+                                  "sizeBytes",
+                                  "signed"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "version",
+                            "minObsVersion",
+                            "maxObsVersion",
+                            "notes",
+                            "knownIssues",
+                            "publishedAt",
+                            "artifacts"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "release"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/obs/releases/compatibility": {
+      "get": {
+        "summary": "Whether a plugin and OBS version are supported",
+        "tags": [
+          "obs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "in": "query",
+            "name": "pluginVersion",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "in": "query",
+            "name": "obsVersion",
+            "required": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "windows",
+                "macos",
+                "linux"
+              ]
+            },
+            "in": "query",
+            "name": "os",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "x64",
+                "arm64"
+              ]
+            },
+            "in": "query",
+            "name": "arch",
+            "required": false
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "support": {
+                      "type": "string",
+                      "enum": [
+                        "supported",
+                        "deprecated",
+                        "disabled"
+                      ]
+                    },
+                    "minimumPluginVersion": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "notice": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "obsSupported": {
+                      "anyOf": [
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "latestVersion": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "downloadPage": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "support",
+                    "minimumPluginVersion",
+                    "notice",
+                    "obsSupported",
+                    "latestVersion",
+                    "downloadPage"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/obs/songs": {
+      "get": {
+        "summary": "Search approved songs for the dock",
+        "tags": [
+          "obs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "default": "",
+              "type": "string",
+              "maxLength": 100
+            },
+            "in": "query",
+            "name": "q",
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "obsToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "author": {
+                            "type": "string"
+                          },
+                          "credits": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "stanzas": {
+                            "type": "number"
+                          },
+                          "inSet": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "title",
+                          "author",
+                          "credits",
+                          "stanzas",
+                          "inSet"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/obs/songs/{id}/add-to-set": {
+      "post": {
+        "summary": "Add an approved song to the church's set",
+        "tags": [
+          "obs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "obsToken": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          }
+        }
+      }
+    },
+    "/v1/obs/sessions/current": {
+      "get": {
+        "summary": "The church's current live session, or null",
+        "tags": [
+          "obs"
+        ],
+        "security": [
+          {
+            "obsToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "sessionId": {
+                              "type": "string"
+                            },
+                            "version": {
+                              "type": "number"
+                            },
+                            "sequence": {
+                              "type": "number"
+                            },
+                            "item": {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "scripture",
+                                    "lyrics",
+                                    "waiting"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "type"
+                              ],
+                              "additionalProperties": {}
+                            },
+                            "bibleCode": {
+                              "type": "string"
+                            },
+                            "mode": {
+                              "type": "string",
+                              "enum": [
+                                "auto",
+                                "manual"
+                              ]
+                            },
+                            "appearance": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "propertyNames": {
+                                    "type": "string"
+                                  },
+                                  "additionalProperties": {}
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "listening": {
+                              "type": "boolean"
+                            },
+                            "provider": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "backup": {
+                              "type": "boolean"
+                            },
+                            "audioPublisher": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "clientId": {
+                                      "type": "string"
+                                    },
+                                    "kind": {
+                                      "type": "string",
+                                      "enum": [
+                                        "console",
+                                        "obs"
+                                      ]
+                                    },
+                                    "label": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "clientId",
+                                    "kind",
+                                    "label"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "sessionId",
+                            "version",
+                            "sequence",
+                            "item",
+                            "bibleCode",
+                            "mode",
+                            "appearance",
+                            "listening",
+                            "provider",
+                            "backup",
+                            "audioPublisher"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/obs/sessions/join": {
+      "post": {
+        "summary": "Join the current live session and get a resume token",
+        "tags": [
+          "obs"
+        ],
+        "security": [
+          {
+            "obsToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "object",
+                      "properties": {
+                        "sessionId": {
+                          "type": "string"
+                        },
+                        "version": {
+                          "type": "number"
+                        },
+                        "sequence": {
+                          "type": "number"
+                        },
+                        "item": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "scripture",
+                                "lyrics",
+                                "waiting"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ],
+                          "additionalProperties": {}
+                        },
+                        "bibleCode": {
+                          "type": "string"
+                        },
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "auto",
+                            "manual"
+                          ]
+                        },
+                        "appearance": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {}
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "listening": {
+                          "type": "boolean"
+                        },
+                        "provider": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "backup": {
+                          "type": "boolean"
+                        },
+                        "audioPublisher": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "clientId": {
+                                  "type": "string"
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "console",
+                                    "obs"
+                                  ]
+                                },
+                                "label": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "clientId",
+                                "kind",
+                                "label"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "sessionId",
+                        "version",
+                        "sequence",
+                        "item",
+                        "bibleCode",
+                        "mode",
+                        "appearance",
+                        "listening",
+                        "provider",
+                        "backup",
+                        "audioPublisher"
+                      ]
+                    },
+                    "resumeToken": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "state",
+                    "resumeToken"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/obs/sessions/resume": {
+      "post": {
+        "summary": "Rejoin the same live session after a reconnect (single-use token)",
+        "tags": [
+          "obs"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "resumeToken": {
+                    "type": "string",
+                    "minLength": 20,
+                    "maxLength": 100
+                  }
+                },
+                "required": [
+                  "resumeToken"
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "obsToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "object",
+                      "properties": {
+                        "sessionId": {
+                          "type": "string"
+                        },
+                        "version": {
+                          "type": "number"
+                        },
+                        "sequence": {
+                          "type": "number"
+                        },
+                        "item": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "scripture",
+                                "lyrics",
+                                "waiting"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ],
+                          "additionalProperties": {}
+                        },
+                        "bibleCode": {
+                          "type": "string"
+                        },
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "auto",
+                            "manual"
+                          ]
+                        },
+                        "appearance": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "additionalProperties": {}
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "listening": {
+                          "type": "boolean"
+                        },
+                        "provider": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "backup": {
+                          "type": "boolean"
+                        },
+                        "audioPublisher": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "clientId": {
+                                  "type": "string"
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "console",
+                                    "obs"
+                                  ]
+                                },
+                                "label": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "clientId",
+                                "kind",
+                                "label"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "sessionId",
+                        "version",
+                        "sequence",
+                        "item",
+                        "bibleCode",
+                        "mode",
+                        "appearance",
+                        "listening",
+                        "provider",
+                        "backup",
+                        "audioPublisher"
+                      ]
+                    },
+                    "resumeToken": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "state",
+                    "resumeToken"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/obs/sessions/leave": {
+      "post": {
+        "summary": "Leave the live session",
+        "tags": [
+          "obs"
+        ],
+        "security": [
+          {
+            "obsToken": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
           }
         }
       }
@@ -12861,6 +14628,1308 @@
         "responses": {
           "204": {
             "description": "No content"
+          }
+        }
+      }
+    },
+    "/v1/admin/obs/overview": {
+      "get": {
+        "summary": "OBS connections, versions, latency and recent errors",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "connections": {
+                      "type": "number"
+                    },
+                    "online": {
+                      "type": "number"
+                    },
+                    "averageLatencyMs": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "pluginVersions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string"
+                          },
+                          "count": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "count"
+                        ]
+                      }
+                    },
+                    "obsVersions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string"
+                          },
+                          "count": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "count"
+                        ]
+                      }
+                    },
+                    "systems": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string"
+                          },
+                          "count": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "count"
+                        ]
+                      }
+                    },
+                    "errors24h": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string"
+                          },
+                          "count": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "count"
+                        ]
+                      }
+                    },
+                    "policy": {
+                      "type": "object",
+                      "properties": {
+                        "minimumPluginVersion": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 40
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "notice": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "maxLength": 500
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "minimumPluginVersion",
+                        "notice"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "connections",
+                    "online",
+                    "averageLatencyMs",
+                    "pluginVersions",
+                    "obsVersions",
+                    "systems",
+                    "errors24h",
+                    "policy"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/obs/connections": {
+      "get": {
+        "summary": "OBS connections, newest activity first",
+        "tags": [
+          "admin"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "in": "query",
+            "name": "userId",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": "ACTIVE",
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "REVOKED"
+              ]
+            },
+            "in": "query",
+            "name": "status",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": 50,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "in": "query",
+            "name": "pageSize",
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "clientName": {
+                            "type": "string"
+                          },
+                          "os": {
+                            "type": "string"
+                          },
+                          "osVersion": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "arch": {
+                            "type": "string"
+                          },
+                          "obsVersion": {
+                            "type": "string"
+                          },
+                          "pluginVersion": {
+                            "type": "string"
+                          },
+                          "online": {
+                            "type": "boolean"
+                          },
+                          "latencyMs": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "lastActiveAt": {
+                            "type": "string"
+                          },
+                          "userId": {
+                            "type": "string"
+                          },
+                          "church": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "ACTIVE",
+                              "REVOKED"
+                            ]
+                          },
+                          "revokedReason": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "clientName",
+                          "os",
+                          "osVersion",
+                          "arch",
+                          "obsVersion",
+                          "pluginVersion",
+                          "online",
+                          "latencyMs",
+                          "createdAt",
+                          "lastActiveAt",
+                          "userId",
+                          "church",
+                          "status",
+                          "revokedReason"
+                        ]
+                      }
+                    },
+                    "total": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "total"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/obs/connections/{id}/revoke": {
+      "post": {
+        "summary": "Revoke a compromised OBS connection",
+        "tags": [
+          "admin"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 200
+                  }
+                },
+                "required": [
+                  "reason"
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          }
+        }
+      }
+    },
+    "/v1/admin/obs/events": {
+      "get": {
+        "summary": "Recent OBS connection events and errors",
+        "tags": [
+          "admin"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "in": "query",
+            "name": "userId",
+            "required": false
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "in": "query",
+            "name": "kind",
+            "required": false
+          },
+          {
+            "schema": {
+              "default": 100,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "in": "query",
+            "name": "limit",
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "at": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "code": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "userId": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "connectionId": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "pluginVersion": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "obsVersion": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "os": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "at",
+                          "kind",
+                          "code",
+                          "userId",
+                          "connectionId",
+                          "pluginVersion",
+                          "obsVersion",
+                          "os"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/obs/releases": {
+      "get": {
+        "summary": "All plugin releases, including drafts",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "version": {
+                            "type": "string",
+                            "maxLength": 40
+                          },
+                          "support": {
+                            "default": "SUPPORTED",
+                            "type": "string",
+                            "enum": [
+                              "SUPPORTED",
+                              "DEPRECATED",
+                              "DISABLED"
+                            ]
+                          },
+                          "published": {
+                            "default": false,
+                            "type": "boolean"
+                          },
+                          "minObsVersion": {
+                            "type": "string",
+                            "maxLength": 40
+                          },
+                          "maxObsVersion": {
+                            "default": null,
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "maxLength": 40
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "notes": {
+                            "default": "",
+                            "type": "string",
+                            "maxLength": 5000
+                          },
+                          "knownIssues": {
+                            "default": "",
+                            "type": "string",
+                            "maxLength": 5000
+                          },
+                          "artifacts": {
+                            "default": [],
+                            "maxItems": 30,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "os": {
+                                  "type": "string",
+                                  "enum": [
+                                    "windows",
+                                    "macos",
+                                    "linux"
+                                  ]
+                                },
+                                "arch": {
+                                  "type": "string",
+                                  "enum": [
+                                    "x64",
+                                    "arm64"
+                                  ]
+                                },
+                                "variant": {
+                                  "type": "string",
+                                  "maxLength": 40
+                                },
+                                "url": {
+                                  "type": "string",
+                                  "maxLength": 500
+                                },
+                                "sha256": {
+                                  "type": "string",
+                                  "pattern": "^[0-9a-f]{64}$"
+                                },
+                                "sizeBytes": {
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "signed": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "os",
+                                "arch",
+                                "url",
+                                "sha256",
+                                "sizeBytes",
+                                "signed"
+                              ]
+                            }
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "publishedAt": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "version",
+                          "minObsVersion",
+                          "id",
+                          "publishedAt",
+                          "createdAt",
+                          "updatedAt"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Add a plugin release",
+        "tags": [
+          "admin"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "support": {
+                    "default": "SUPPORTED",
+                    "type": "string",
+                    "enum": [
+                      "SUPPORTED",
+                      "DEPRECATED",
+                      "DISABLED"
+                    ]
+                  },
+                  "published": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "minObsVersion": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "maxObsVersion": {
+                    "default": null,
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 40
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "notes": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 5000
+                  },
+                  "knownIssues": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 5000
+                  },
+                  "artifacts": {
+                    "default": [],
+                    "maxItems": 30,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "os": {
+                          "type": "string",
+                          "enum": [
+                            "windows",
+                            "macos",
+                            "linux"
+                          ]
+                        },
+                        "arch": {
+                          "type": "string",
+                          "enum": [
+                            "x64",
+                            "arm64"
+                          ]
+                        },
+                        "variant": {
+                          "type": "string",
+                          "maxLength": 40
+                        },
+                        "url": {
+                          "type": "string",
+                          "maxLength": 500
+                        },
+                        "sha256": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{64}$"
+                        },
+                        "sizeBytes": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "signed": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "os",
+                        "arch",
+                        "url",
+                        "sha256",
+                        "sizeBytes",
+                        "signed"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "version",
+                  "minObsVersion"
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "string",
+                      "maxLength": 40
+                    },
+                    "support": {
+                      "default": "SUPPORTED",
+                      "type": "string",
+                      "enum": [
+                        "SUPPORTED",
+                        "DEPRECATED",
+                        "DISABLED"
+                      ]
+                    },
+                    "published": {
+                      "default": false,
+                      "type": "boolean"
+                    },
+                    "minObsVersion": {
+                      "type": "string",
+                      "maxLength": 40
+                    },
+                    "maxObsVersion": {
+                      "default": null,
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 40
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "notes": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 5000
+                    },
+                    "knownIssues": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 5000
+                    },
+                    "artifacts": {
+                      "default": [],
+                      "maxItems": 30,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "os": {
+                            "type": "string",
+                            "enum": [
+                              "windows",
+                              "macos",
+                              "linux"
+                            ]
+                          },
+                          "arch": {
+                            "type": "string",
+                            "enum": [
+                              "x64",
+                              "arm64"
+                            ]
+                          },
+                          "variant": {
+                            "type": "string",
+                            "maxLength": 40
+                          },
+                          "url": {
+                            "type": "string",
+                            "maxLength": 500
+                          },
+                          "sha256": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{64}$"
+                          },
+                          "sizeBytes": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "signed": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "os",
+                          "arch",
+                          "url",
+                          "sha256",
+                          "sizeBytes",
+                          "signed"
+                        ]
+                      }
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "publishedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "minObsVersion",
+                    "id",
+                    "publishedAt",
+                    "createdAt",
+                    "updatedAt"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/obs/releases/{id}": {
+      "patch": {
+        "summary": "Edit, publish, deprecate or disable a release",
+        "tags": [
+          "admin"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "support": {
+                    "type": "string",
+                    "enum": [
+                      "SUPPORTED",
+                      "DEPRECATED",
+                      "DISABLED"
+                    ]
+                  },
+                  "published": {
+                    "type": "boolean"
+                  },
+                  "minObsVersion": {
+                    "type": "string",
+                    "maxLength": 40
+                  },
+                  "maxObsVersion": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 40
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "notes": {
+                    "type": "string",
+                    "maxLength": 5000
+                  },
+                  "knownIssues": {
+                    "type": "string",
+                    "maxLength": 5000
+                  },
+                  "artifacts": {
+                    "maxItems": 30,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "os": {
+                          "type": "string",
+                          "enum": [
+                            "windows",
+                            "macos",
+                            "linux"
+                          ]
+                        },
+                        "arch": {
+                          "type": "string",
+                          "enum": [
+                            "x64",
+                            "arm64"
+                          ]
+                        },
+                        "variant": {
+                          "type": "string",
+                          "maxLength": 40
+                        },
+                        "url": {
+                          "type": "string",
+                          "maxLength": 500
+                        },
+                        "sha256": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{64}$"
+                        },
+                        "sizeBytes": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "signed": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "os",
+                        "arch",
+                        "url",
+                        "sha256",
+                        "sizeBytes",
+                        "signed"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "string",
+                      "maxLength": 40
+                    },
+                    "support": {
+                      "default": "SUPPORTED",
+                      "type": "string",
+                      "enum": [
+                        "SUPPORTED",
+                        "DEPRECATED",
+                        "DISABLED"
+                      ]
+                    },
+                    "published": {
+                      "default": false,
+                      "type": "boolean"
+                    },
+                    "minObsVersion": {
+                      "type": "string",
+                      "maxLength": 40
+                    },
+                    "maxObsVersion": {
+                      "default": null,
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 40
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "notes": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 5000
+                    },
+                    "knownIssues": {
+                      "default": "",
+                      "type": "string",
+                      "maxLength": 5000
+                    },
+                    "artifacts": {
+                      "default": [],
+                      "maxItems": 30,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "os": {
+                            "type": "string",
+                            "enum": [
+                              "windows",
+                              "macos",
+                              "linux"
+                            ]
+                          },
+                          "arch": {
+                            "type": "string",
+                            "enum": [
+                              "x64",
+                              "arm64"
+                            ]
+                          },
+                          "variant": {
+                            "type": "string",
+                            "maxLength": 40
+                          },
+                          "url": {
+                            "type": "string",
+                            "maxLength": 500
+                          },
+                          "sha256": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{64}$"
+                          },
+                          "sizeBytes": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "signed": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "os",
+                          "arch",
+                          "url",
+                          "sha256",
+                          "sizeBytes",
+                          "signed"
+                        ]
+                      }
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "publishedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "minObsVersion",
+                    "id",
+                    "publishedAt",
+                    "createdAt",
+                    "updatedAt"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/obs/policy": {
+      "put": {
+        "summary": "Set the minimum plugin version and the compatibility notice",
+        "tags": [
+          "admin"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "minimumPluginVersion": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 40
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "notice": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "minimumPluginVersion",
+                  "notice"
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "minimumPluginVersion": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 40
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "notice": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 500
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "minimumPluginVersion",
+                    "notice"
+                  ]
+                }
+              }
+            }
           }
         }
       }

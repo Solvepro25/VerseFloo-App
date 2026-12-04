@@ -32,6 +32,10 @@ import type {
   VerifyCodeResponse,
   Verse,
   VerseSuggestion,
+  ObsAuthorization,
+  ObsConnections,
+  ObsDecision,
+  ObsRelease,
 } from '@versefloo/api-types';
 
 /** GET /v1/usage */
@@ -71,6 +75,17 @@ export interface AccountService {
   deleteData(code: string): Promise<void>;
   getUsage(): Promise<Usage>;
   sendSupportMessage(message: string): Promise<{ id: string; receivedAt: string }>;
+}
+
+export interface ObsService {
+  listConnections(): Promise<ObsConnections>;
+  disconnect(id: string): Promise<void>;
+  disconnectAll(): Promise<void>;
+  /** Details of a sign-in request, for the approval page. Reading them never approves anything. */
+  getAuthorization(userCode: string): Promise<ObsAuthorization>;
+  decide(userCode: string, decision: 'approve' | 'deny'): Promise<ObsDecision>;
+  /** Newest supported release, or null while nothing is published. */
+  getLatestRelease(): Promise<ObsRelease | null>;
 }
 
 export interface BillingService {

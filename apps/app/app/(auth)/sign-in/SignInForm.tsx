@@ -10,6 +10,7 @@ import { brand } from '@versefloo/config';
 import { Button, Field, Input } from '@versefloo/ui';
 import { MutationError } from '@/components/common/States';
 import { setPendingEmail } from '@/lib/pending';
+import { safeNext } from '@/lib/safe-next';
 import { authService } from '@/services';
 import { useState } from 'react';
 
@@ -18,7 +19,7 @@ const Schema = z.object({ email: Email });
 /** Design 18 (desktop) / 24 (tablet). */
 export function SignInForm() {
   const router = useRouter();
-  const next = useSearchParams()?.get('next') ?? '';
+  const next = safeNext(useSearchParams()?.get('next'));
   const [error, setError] = useState<unknown>(null);
   const {
     register,

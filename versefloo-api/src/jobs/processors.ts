@@ -4,7 +4,7 @@
  */
 import JSZip from 'jszip';
 import PDFDocument from 'pdfkit';
-import type { Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import { branding } from '../config/branding.js';
 import { env } from '../config/env.js';
 import { BtExport, validateExport } from '../domain/bible/import-validation.js';
@@ -42,7 +42,7 @@ registerProcessor('data-export', async (d) => {
   if (!exp || exp.status !== 'PENDING') return;
   const userId = exp.userId;
   try {
-    const [user, sub, payments, devices, sessions, songs, set, support, terms] = await Promise.all([
+    const [user, sub, payments, devices, sessions, songs, set, support, terms, obsConnections] = await Promise.all([
       db().user.findUniqueOrThrow({ where: { id: userId } }),
       db().subscription.findUnique({ where: { userId }, include: { plan: true } }),
       db().payment.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } }),
@@ -52,9 +52,12 @@ registerProcessor('data-export', async (d) => {
       db().userSong.findMany({ where: { userId }, include: { song: true } }),
       db().supportMessage.findMany({ where: { userId } }),
       db().userTermsAcceptance.findMany({ where: { userId }, include: { legalVersion: { include: { document: true } } } }),
+      // named fields only: token hashes must never be exported
+      db().obsConnection.findMany({ where: { userId }, select: { clientName: true, os: true, osVersion: true, arch: true, obsVersion: true, pluginVersion: true, status: true, createdAt: true, lastActiveAt: true, revokedAt: true } }),
     ]);
     const data = {
       exportedAt: new Date().toISOString(),
+      obsConnections,
       product: branding.product,
       account: { reference: user.reference, churchName: user.churchName, email: user.email, city: user.city, country: user.country, presentationLanguage: user.presentationLanguage, defaultBibleVersion: user.defaultBibleCode, musicLicenceNumber: user.musicLicenceNo, createdAt: user.createdAt },
       subscription: sub ? { state: sub.state, plan: sub.plan?.name ?? null, interval: sub.interval, agreedPriceMinor: sub.priceMinor, currency: sub.currency, trialEndsAt: sub.trialEndsAt, currentPeriodEnd: sub.currentPeriodEnd, card: sub.cardLast4 ? `${sub.cardBrand ?? 'card'} ending ${sub.cardLast4}` : null } : null,
@@ -94,6 +97,9 @@ registerProcessor('data-deletion', async (d) => {
     if (sub && sub.state !== 'EXPIRED') await tx.subscription.update({ where: { id: sub.id }, data: { state: 'EXPIRED', authorizationEnc: null, cardLast4: null, cardBrand: null, pendingPlanId: null } });
     await tx.session.deleteMany({ where: { userId: user.id } });
     await tx.device.deleteMany({ where: { userId: user.id } });
+    await tx.obsConnection.deleteMany({ where: { userId: user.id } }); // also deletes its tokens and session links
+    await tx.obsDeviceAuthorization.deleteMany({ where: { userId: user.id } });
+    await tx.obsAuditEvent.deleteMany({ where: { userId: user.id } });
     await tx.emailOtp.deleteMany({ where: { email: user.email } });
     await tx.userBibleVersion.deleteMany({ where: { userId: user.id } });
     await tx.userSong.deleteMany({ where: { userId: user.id } });
@@ -107,7 +113,7 @@ registerProcessor('data-deletion', async (d) => {
     // payment records are kept as the law requires; the account row is anonymised
     await tx.user.update({
       where: { id: user.id },
-      data: { status: 'DELETED', deletedAt: new Date(), email: `deleted+${user.id}@deleted.invalid`, churchName: 'Deleted account', city: '', country: '', musicLicenceNo: null, microphoneId: null },
+      data: { status: 'DELETED', deletedAt: new Date(), email: `deleted+${user.id}@deleted.invalid`, churchName: 'Deleted account', city: '', country: '', musicLicenceNo: null, microphoneId: null, presentationAppearance: Prisma.DbNull },
     });
     return { songsAnonymised: songs.count, paymentsKept: await tx.payment.count({ where: { userId: user.id } }) };
   });
@@ -333,6 +339,18 @@ registerProcessor('otp-session-cleanup', async () => {
   return { otps: otps.count, sessions: sessions.count, adminSessions: adminSessions.count, metrics: metrics.count };
 });
 
+registerProcessor('obs-cleanup', async () => {
+  const now = Date.now();
+  const [codes, tokens, connections, events] = await Promise.all([
+    db().obsDeviceAuthorization.deleteMany({ where: { expiresAt: { lt: new Date(now - 86_400_000) } } }),
+    // used tokens are kept until they expire, so presenting one again is still detected
+    db().obsRefreshToken.deleteMany({ where: { expiresAt: { lt: new Date() } } }),
+    db().obsConnection.deleteMany({ where: { status: 'REVOKED', revokedAt: { lt: new Date(now - 90 * 86_400_000) } } }),
+    db().obsAuditEvent.deleteMany({ where: { at: { lt: new Date(now - 90 * 86_400_000) } } }),
+  ]);
+  return { codes: codes.count, tokens: tokens.count, connections: connections.count, events: events.count };
+});
+
 registerProcessor('export-cleanup', async () => {
   const expired = await db().dataExport.findMany({ where: { status: 'READY', expiresAt: { lte: new Date() } } });
   for (const e of expired) {
@@ -354,4 +372,5 @@ export const MAINTENANCE_SCHEDULE: Array<{ name: Parameters<typeof registerProce
   { name: 'bible-cache-refresh', every: 24 * 60 * 60_000 },
   { name: 'otp-session-cleanup', every: 24 * 60 * 60_000 },
   { name: 'export-cleanup', every: 60 * 60_000 },
+  { name: 'obs-cleanup', every: 60 * 60_000 },
 ];

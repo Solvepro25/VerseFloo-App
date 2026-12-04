@@ -6,7 +6,7 @@ import { urls } from '@versefloo/config';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { SongQuery } from '@versefloo/api-types';
-import { accountService, billingService, consoleService, isDemo, libraryService } from '@/services';
+import { accountService, billingService, consoleService, isDemo, libraryService, obsService } from '@/services';
 
 /** Query keys in one place so mutations can invalidate precisely. */
 export const qk = {
@@ -29,11 +29,16 @@ export const qk = {
   songFollow: ['song-follow'] as const,
   audienceLink: ['audience-link'] as const,
   consoleStatus: ['console-status'] as const,
+  obsConnections: ['obs-connections'] as const,
+  obsRelease: ['obs-release'] as const,
 };
 
 export const useAccount = () => useQuery({ queryKey: qk.account, queryFn: accountService.getAccount });
 export const useSubscription = () => useQuery({ queryKey: qk.subscription, queryFn: accountService.getSubscription });
 export const useDevice = () => useQuery({ queryKey: qk.device, queryFn: accountService.getDevice });
+/** Refreshed often while the page is open, so a new connection appears without a reload. */
+export const useObsConnections = () => useQuery({ queryKey: qk.obsConnections, queryFn: obsService.listConnections, refetchInterval: isDemo ? false : 10_000 });
+export const useObsRelease = () => useQuery({ queryKey: qk.obsRelease, queryFn: obsService.getLatestRelease, staleTime: 10 * 60_000 });
 export const useTerms = () => useQuery({ queryKey: qk.terms, queryFn: accountService.getTerms });
 export const useExport = () => useQuery({ queryKey: qk.export, queryFn: accountService.getExport });
 export const usePlans = () => useQuery({ queryKey: qk.plans, queryFn: billingService.listPlans, staleTime: 10 * 60_000 });

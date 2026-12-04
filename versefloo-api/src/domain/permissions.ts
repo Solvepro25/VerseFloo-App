@@ -2,9 +2,9 @@
  * Admin role matrix, mirrored from the admin frontend (apps/admin/lib/permissions.ts, design
  * screen 66) and enforced here on every admin route.
  *   both roles  view customers and payments · reset device, extend, grant hours · moderate songs ·
- *               support inbox · system health
+ *               support inbox · system health · view and revoke OBS connections
  *   super only  pricing and plans · coverage · provider keys and Bible sources · payment override ·
- *               legal pages and SEO · languages · admin team · audit log · suspend / trials
+ *               OBS plugin versions · legal pages and SEO · languages · admin team · audit log · suspend / trials
  * SUPPORT can never change prices or payment amounts.
  */
 export type Role = 'SUPER' | 'SUPPORT';
@@ -28,7 +28,10 @@ export type Permission =
   | 'team.manage'
   | 'audit.view'
   | 'health.view'
-  | 'jobs.view';
+  | 'jobs.view'
+  | 'obs.view'
+  | 'obs.revoke'
+  | 'obs.manage';
 
 const SUPPORT: ReadonlySet<Permission> = new Set<Permission>([
   'customers.view',
@@ -39,6 +42,8 @@ const SUPPORT: ReadonlySet<Permission> = new Set<Permission>([
   'support.reply',
   'songs.moderate',
   'health.view',
+  'obs.view',
+  'obs.revoke',
 ]);
 
 export function can(role: Role | null | undefined, p: Permission): boolean {

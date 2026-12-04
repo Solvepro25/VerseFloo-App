@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { errorMessage } from '@versefloo/api-types';
-import { Button, Card, IconMic, Pill, PageHeader, Segmented, Skeleton, StatusDot, cx, textLinkClass, useToast } from '@versefloo/ui';
+import { Button, Card, IconMic, Pill, PageHeader, Segmented, Skeleton, StatusDot, cx, textLinkClass, useToast, ConfirmDialog } from '@versefloo/ui';
 import { Waveform } from '@/components/common/Waveform';
 import { AccountAvatar } from '@/components/shell/AppShell';
 import { setPresenter, stepReference, toAudienceMessage, useConsole, type NowShowing } from '@/lib/console-store';
@@ -37,6 +37,8 @@ export function LiveConsole() {
   const qc = useQueryClient();
   const live = useLive();
   const language = account?.language ?? 'English';
+  /** Set when another client is already sending audio: the message to show before taking over. */
+  const [takeover, setTakeover] = useState<string | null>(null);
 
   // live mode: presentation goes through the API; the server confirms what is on screen
   useEffect(() => {
@@ -55,6 +57,22 @@ export function LiveConsole() {
       return true;
     });
     const off = lc.on({
+      // mode and translation can change in OBS; a snapshot also restores what is on screen
+      shared: (state, snapshot) => {
+        const item = state.item;
+        const now: NowShowing =
+          item.type === 'scripture'
+            ? { kind: 'scripture', reference: item.reference, version: item.version, text: item.text, verified: true }
+            : item.type === 'lyrics'
+              ? { kind: 'lyrics', song: item.song, stanzaIndex: useLive.getState().follow?.current ?? 0, stanzaLabel: item.stanzaLabel, lines: item.lines }
+              : { kind: 'none' };
+        useConsole.setState({ mode: state.mode, version: state.bibleCode, ...(snapshot ? { now } : {}) });
+      },
+      listeningEnded: (by) => {
+        mic.stop();
+        useConsole.getState().setListening(false);
+        if (by) toast.show(`Audio now comes from ${by.label}.`);
+      },
       showing: (item) => {
         const apply = useConsole.getState().applyShown;
         if (item.type === 'scripture') apply({ kind: 'scripture', reference: item.reference, version: item.version, text: item.text, verified: true });
@@ -67,10 +85,12 @@ export function LiveConsole() {
         void qc.invalidateQueries({ queryKey: qk.consoleStatus });
       },
       forceLogout: () => router.replace('/sign-in?reason=device-switched'),
-      error: (e) => toast.error(e.message),
+      error: (e) => (e.code === 'publisher_active' ? setTakeover(e.message) : toast.error(e.message)),
     });
+    lc.watch();
     return () => {
       off();
+      lc.unwatch();
       setPresenter(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -113,6 +133,23 @@ export function LiveConsole() {
   }, [c.listening]);
   const elapsed = c.elapsedBefore + (c.startedAt ? Math.max(0, nowMs - c.startedAt) : 0);
 
+  const startListening = async (takeOver: boolean) => {
+    const ok = await mic.start(account?.microphoneId);
+    if (!ok) return router.push('/console/first-run');
+    setPermission('granted');
+    if (!isDemo) {
+      try {
+        await liveClient().startListening({ mode: c.mode, language, bibleCode: c.version }, account?.microphoneId, takeOver);
+      } catch {
+        mic.stop();
+        void liveClient().stopListening();
+        toast.error('Could not start listening. Check the microphone and try again.');
+        return;
+      }
+    }
+    c.setListening(true);
+  };
+
   const toggleListening = async () => {
     if (c.listening) {
       mic.stop();
@@ -124,20 +161,7 @@ export function LiveConsole() {
       router.push('/console/first-run');
       return;
     }
-    const ok = await mic.start(account?.microphoneId);
-    if (ok) {
-      setPermission('granted');
-      if (!isDemo) {
-        try {
-          await liveClient().startListening({ mode: c.mode, language, bibleCode: c.version }, account?.microphoneId);
-        } catch {
-          mic.stop();
-          toast.error('Could not start listening. Check the microphone and try again.');
-          return;
-        }
-      }
-      c.setListening(true);
-    } else router.push('/console/first-run');
+    await startListening(false);
   };
 
   // only the latest verse request may update the screen (rapid previous/next clicks)
@@ -169,6 +193,11 @@ export function LiveConsole() {
     void showVerse(ref, now.version);
   };
   const changeVersion = (code: string) => {
+    if (!isDemo && useLive.getState().session !== 'none') {
+      // shared with OBS: the server checks the plan, then updates the text and translation together
+      liveClient().send({ type: 'version.change', bibleCode: code });
+      return;
+    }
     c.setVersion(code);
     if (c.now.kind === 'scripture') void showVerse(c.now.reference, code);
   };
@@ -189,6 +218,11 @@ export function LiveConsole() {
         subtitle={subtitle}
         actions={
           <>
+            {live.obsClients > 0 ? (
+              <Pill tone="blue" className="px-[14px] py-[7px] text-[13px]">
+                OBS connected
+              </Pill>
+            ) : null}
             <Link href="/audience-link" className="no-underline" aria-label={connected ? 'Audience screen connected. Manage audience link' : 'Audience screen not open. Manage audience link'}>
               <Pill tone={connected ? 'green' : 'neutral'} className="inline-flex items-center px-[14px] py-[7px] text-[13px]">
                 <StatusDot color={connected ? '#0B7A5E' : '#9AA1BA'} className="mr-[8px] hidden lg:inline-block" />
@@ -228,7 +262,7 @@ export function LiveConsole() {
             <div className="text-[18px] font-bold lg:mt-[14px]" aria-live="polite">
               {c.listening ? 'Listening' : 'Not listening'}
             </div>
-            <div className="vf-muted text-[13px]">{account?.language ?? 'English'} · {c.listening ? 'transcribing' : 'tap Speak now to begin'}</div>
+            <div className="vf-muted text-[13px]">{account?.language ?? 'English'} · {c.listening ? 'transcribing' : live.publisher ? `audio from ${live.publisher.label}${live.publisher.kind === 'obs' ? ' (OBS)' : ''}` : 'tap Speak now to begin'}</div>
             <Waveform live={c.listening} levels={mic.levels} className="mt-[12px] justify-center md:justify-start lg:justify-center" />
             <div className="mt-[12px] flex w-full gap-[12px] lg:mt-auto">
               <div className="flex-1 rounded-[12px] bg-page px-[12px] py-[10px] text-left">
@@ -304,6 +338,17 @@ export function LiveConsole() {
         <SongFollowing />
         <RecentActivity />
       </div>
+      <ConfirmDialog
+        open={takeover !== null}
+        onClose={() => setTakeover(null)}
+        onConfirm={() => {
+          setTakeover(null);
+          void startListening(true);
+        }}
+        title="Use this microphone instead?"
+        description={takeover ?? ''}
+        confirmLabel="Use this microphone"
+      />
     </>
   );
 }

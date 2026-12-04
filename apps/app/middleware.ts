@@ -12,6 +12,8 @@ const COOKIE = process.env.SESSION_COOKIE_NAME || 'vf_session';
 export function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
   if (pathname === '/') return NextResponse.redirect(new URL('/console', req.url));
+  // the path named in the OBS addendum (DECISIONS D27)
+  if (pathname === '/app/integrations/obs') return NextResponse.redirect(new URL('/integrations/obs', req.url));
   if (process.env.NEXT_PUBLIC_API_MODE === 'mock' || process.env.NEXT_PUBLIC_USE_MOCKS === 'true') return NextResponse.next();
   if (PUBLIC.some((r) => r.test(pathname))) return NextResponse.next();
   if (req.cookies.get(COOKIE)?.value) return NextResponse.next();

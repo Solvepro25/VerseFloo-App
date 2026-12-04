@@ -2,7 +2,8 @@ import type { StaffRole } from '@versefloo/api-types';
 
 /**
  * Role matrix from the design (Admin team, screen 66):
- *   both roles  view customers and payments · reset device, extend, grant hours · moderate songs
+ *   both roles  view customers and payments · reset device, extend, grant hours · moderate songs ·
+ *               view and revoke OBS connections (DECISIONS D26)
  *   super only  pricing and plans · provider keys and Bible sources · payment override ·
  *               legal pages and SEO · admin team
  */
@@ -20,9 +21,12 @@ export type Permission =
   | 'legal.manage'
   | 'team.manage'
   | 'audit.view'
-  | 'health.view';
+  | 'health.view'
+  | 'obs.view'
+  | 'obs.revoke'
+  | 'obs.manage';
 
-const SUPPORT: Permission[] = ['customers.view', 'customers.act', 'payments.view', 'support.view', 'songs.moderate', 'health.view'];
+const SUPPORT: Permission[] = ['customers.view', 'customers.act', 'payments.view', 'support.view', 'songs.moderate', 'health.view', 'obs.view', 'obs.revoke'];
 
 export function can(role: StaffRole | undefined, p: Permission): boolean {
   if (!role) return false;
@@ -50,6 +54,7 @@ export const routePermission: Array<[RegExp, Permission]> = [
   [/^\/health/, 'health.view'],
   [/^\/audit-log/, 'audit.view'],
   [/^\/team/, 'team.manage'],
+  [/^\/obs/, 'obs.view'],
 ];
 
 export function permissionFor(pathname: string): Permission | null {

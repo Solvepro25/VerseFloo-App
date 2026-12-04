@@ -11,7 +11,8 @@ import { safeEqual } from '../lib/crypto.js';
 import { COOKIES } from './cookies.js';
 import { resolveAdmin, resolveUser } from './sessions.js';
 import { ipLimit } from '../lib/redis.js';
-import type { AdminCtx, UserCtx } from './context.js';
+import type { AdminCtx, ObsCtx, UserCtx } from './context.js';
+import { resolveObs } from '../modules/obs/auth.js';
 
 export type RouteAuth =
   | 'public'
@@ -19,6 +20,8 @@ export type RouteAuth =
   | 'user'
   /** signed-in customer, including a not-yet-switched device (device-switch routes only) */
   | 'user-any-device'
+  /** authorised OBS connection (Authorization: Bearer); cookies are ignored, so no CSRF check applies */
+  | 'obs'
   /** staff session before the TOTP step / enrolment */
   | 'admin-pending'
   | { admin: Permission | 'any' };
@@ -41,7 +44,7 @@ export type RouteDef<B extends ZodType, Q extends ZodType, P extends ZodType, R 
   rateLimit?: { max: number; timeWindow: string | number };
 };
 
-export type Ctx<B, Q, P> = { req: FastifyRequest; reply: FastifyReply; body: B; query: Q; params: P; user: UserCtx; admin: AdminCtx };
+export type Ctx<B, Q, P> = { req: FastifyRequest; reply: FastifyReply; body: B; query: Q; params: P; user: UserCtx; admin: AdminCtx; obs: ObsCtx };
 
 const toJson = (s: ZodType | undefined) => {
   if (!s) return undefined;
@@ -90,7 +93,7 @@ export function route<B extends ZodType = ZodType, Q extends ZodType = ZodType, 
   handler: (ctx: Ctx<z.output<B>, z.output<Q>, z.output<P>>) => Promise<z.input<R> | void | undefined>,
 ) {
   const security =
-    def.auth === 'public' ? [] : typeof def.auth === 'object' || def.auth === 'admin-pending' ? [{ adminSession: [] }] : [{ userSession: [] }];
+    def.auth === 'public' ? [] : def.auth === 'obs' ? [{ obsToken: [] }] : typeof def.auth === 'object' || def.auth === 'admin-pending' ? [{ adminSession: [] }] : [{ userSession: [] }];
   app.route({
     method: def.method,
     url: def.url,
@@ -107,6 +110,7 @@ export function route<B extends ZodType = ZodType, Q extends ZodType = ZodType, 
     handler: async (req, reply) => {
       let user: UserCtx | undefined;
       let admin: AdminCtx | undefined;
+      let obs: ObsCtx | undefined;
       const a = def.auth;
       if (a === 'user' || a === 'user-any-device') {
         user = (await resolveUser(req)) ?? undefined;
@@ -114,6 +118,10 @@ export function route<B extends ZodType = ZodType, Q extends ZodType = ZodType, 
         if (a === 'user' && user.pendingDevice) throw new AppError('device_switch_required', 'This device is not your active device. Switch devices to continue.');
         if (MUTATING.has(def.method) && def.csrf !== false) checkCsrf(req, COOKIES.csrf());
         req.user = user;
+      } else if (a === 'obs') {
+        obs = (await resolveObs(req.headers.authorization)) ?? undefined;
+        if (!obs) throw errors.unauthenticated('This OBS connection is not signed in.');
+        req.obs = obs;
       } else if (a === 'admin-pending' || typeof a === 'object') {
         admin = (await resolveAdmin(req)) ?? undefined;
         if (!admin) throw errors.unauthenticated('Please sign in to the admin console.');
@@ -127,7 +135,7 @@ export function route<B extends ZodType = ZodType, Q extends ZodType = ZodType, 
       const body = parse(def.body, req.body ?? {}, 'body');
       const query = parse(def.query, req.query ?? {}, 'query');
       const params = parse(def.params, req.params ?? {}, 'params');
-      const out = await handler({ req, reply, body, query, params, user: user as UserCtx, admin: admin as AdminCtx });
+      const out = await handler({ req, reply, body, query, params, user: user as UserCtx, admin: admin as AdminCtx, obs: obs as ObsCtx });
       if (reply.sent) return reply;
       if (out === undefined) return reply.code(def.status ?? 204).send();
       const value = def.response ? def.response.parse(out) : out;

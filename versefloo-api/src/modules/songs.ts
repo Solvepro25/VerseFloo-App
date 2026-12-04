@@ -12,6 +12,7 @@ import { db } from '../lib/db.js';
 import { errors } from '../lib/errors.js';
 import { hit } from '../lib/redis.js';
 import { cleanText } from '../lib/sanitize.js';
+import { addSongToSet } from '../services/songs.js';
 import { route, IdParams } from '../http/route.js';
 import { Contribution, MySongs, Song, SongSummary } from '../http/schemas.js';
 
@@ -170,10 +171,7 @@ export function songRoutes(app: FastifyInstance) {
 
   route(app, { method: 'POST', url: '/v1/songs/:id/add', auth: 'user', tags: ['songs'], summary: 'Add to my set', params: IdParams, response: SongSummary }, async ({ user, params }) => {
     const s = await visibleSong(params.id, user.id);
-    const existing = await db().userSong.findUnique({ where: { userId_songId: { userId: user.id, songId: s.id } } });
-    if (!existing) {
-      await db().$transaction([db().userSong.create({ data: { userId: user.id, songId: s.id } }), db().song.update({ where: { id: s.id }, data: { usageCount: { increment: 1 } } })]);
-    }
+    await addSongToSet(user.id, s.id);
     const fresh = await db().song.findUniqueOrThrow({ where: { id: s.id } });
     return summary(fresh, user.id, true);
   });

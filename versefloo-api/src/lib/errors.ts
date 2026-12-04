@@ -17,6 +17,14 @@ export type ErrorCode =
   | 'locked'
   | 'provider_unavailable'
   | 'not_configured'
+  // OBS device grant (RFC 8628 names) and connection rules
+  | 'authorization_pending'
+  | 'slow_down'
+  | 'access_denied'
+  | 'expired_token'
+  | 'invalid_grant'
+  | 'plugin_version_unsupported'
+  | 'obs_connection_limit'
   | 'internal';
 
 const STATUS: Record<ErrorCode, number> = {
@@ -34,6 +42,13 @@ const STATUS: Record<ErrorCode, number> = {
   locked: 423,
   provider_unavailable: 503,
   not_configured: 503,
+  authorization_pending: 400,
+  slow_down: 400,
+  access_denied: 400,
+  expired_token: 400,
+  invalid_grant: 400,
+  plugin_version_unsupported: 409,
+  obs_connection_limit: 409,
   internal: 500,
 };
 

@@ -16,6 +16,8 @@ import { applyTransition, usageFor } from '../../services/accounts.js';
 import { applySuccess, verifyAndApply } from '../../services/billing.js';
 import { availability, resetDevices } from '../../services/devices.js';
 import { revokeUserSessions } from '../../http/sessions.js';
+import { channels, publish } from '../../realtime/bus.js';
+import { revokeConnections } from '../obs/connections.js';
 import { adminAudit, Kpi, ListQuery, relTime } from './common.js';
 
 const Customer = z.object({
@@ -270,6 +272,8 @@ export function adminCustomerRoutes(app: FastifyInstance) {
       case 'suspend':
         await db().user.update({ where: { id: u.id }, data: { status: 'SUSPENDED', suspendedReason: body.reason } });
         await revokeUserSessions(u.id, 'suspended');
+        await publish(channels.control(u.id), { type: 'force_logout', deviceId: null, reason: 'suspended' });
+        await revokeConnections({ userId: u.id }, 'account-suspended', { actorType: 'ADMIN', actorId: admin.id, actorLabel: admin.email });
         break;
       case 'unsuspend':
         if (u.status !== 'SUSPENDED') throw errors.conflict('This account is not suspended.');

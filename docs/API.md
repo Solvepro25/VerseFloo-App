@@ -1,10 +1,12 @@
 # VerseFloo API
 
-Generated from the OpenAPI 3.1 document served at `/docs` (`npm run openapi:export` writes `versefloo-api/openapi.json`). 124 operations.
+Generated from the OpenAPI 3.1 document served at `/docs` (`npm run openapi:export` writes `versefloo-api/openapi.json`). 149 operations.
 
 Conventions: base path `/v1`, admin under `/v1/admin`; JSON in and out; errors are `{ "error": { "code", "message", "details"? } }` (`details.fields` carries per-field messages). Customer auth: httpOnly cookies `vf_session` + rotating `vf_refresh`; staff auth: `vf_admin_session` after password + TOTP. Mutations need the double-submit header `X-CSRF-Token` (value of `vf_csrf` / `vf_admin_csrf`). Money is integer minor units; timestamps are UTC ISO-8601. WebSockets: `GET /v1/live/ws` and `GET /v1/audience/ws` (see LIVE_PROTOCOL.md).
 
-Auth column: public · userSession (church) · adminSession (staff; route-level permission enforced server-side, see roles below).
+The OBS plugin sends `Authorization: Bearer <access token>`. Its tokens work only on routes marked obsToken, where cookies are ignored and no CSRF token is needed.
+
+Auth column: public · userSession (church) · obsToken (authorised OBS connection) · adminSession (staff; route-level permission enforced server-side, see roles below).
 
 ## public
 
@@ -111,6 +113,30 @@ Auth column: public · userSession (church) · adminSession (staff; route-level 
 |---|---|---|---|
 | GET | `/v1/audience-link` | userSession | Audience screen link (create on first use) |
 | POST | `/v1/audience-link/reset` | userSession | Rotate the audience token (open screens disconnect) |
+
+## obs
+
+| Method | Path | Auth | Summary |
+|---|---|---|---|
+| POST | `/v1/obs/device-authorization` | public | Start OBS sign-in: returns a device code, a user code and the approval page |
+| POST | `/v1/obs/device-token` | public | Poll for tokens after approval, or rotate tokens with a refresh token |
+| POST | `/v1/obs/revoke` | public | Disconnect: revoke the connection that owns this token |
+| GET | `/v1/obs/device-authorization/status` | userSession | Details of an OBS sign-in request, for the approval page |
+| POST | `/v1/obs/device-authorization/approve` | userSession | Approve an OBS sign-in request |
+| POST | `/v1/obs/device-authorization/deny` | userSession | Deny an OBS sign-in request |
+| GET | `/v1/obs/connections` | userSession | Connected OBS installations |
+| DELETE | `/v1/obs/connections` | userSession | Disconnect every OBS installation |
+| DELETE | `/v1/obs/connections/{id}` | userSession | Disconnect one OBS installation |
+| GET | `/v1/obs/releases/latest` | public | Latest compatible plugin release, or null |
+| GET | `/v1/obs/releases/compatibility` | public | Whether a plugin and OBS version are supported |
+| GET | `/v1/obs/songs` | obsToken | Search approved songs for the dock |
+| POST | `/v1/obs/songs/{id}/add-to-set` | obsToken | Add an approved song to the church's set |
+| GET | `/v1/obs/sessions/current` | obsToken | The church's current live session, or null |
+| POST | `/v1/obs/sessions/join` | obsToken | Join the current live session and get a resume token |
+| POST | `/v1/obs/sessions/resume` | obsToken | Rejoin the same live session after a reconnect (single-use token) |
+| POST | `/v1/obs/sessions/leave` | obsToken | Leave the live session |
+
+Sign-in follows RFC 8628. `POST /v1/obs/device-token` takes `grantType` (`urn:ietf:params:oauth:grant-type:device_code` with `deviceCode`, or `refresh_token` with `refreshToken`). While waiting, it returns 400 with `authorization_pending` or `slow_down`, and `details.interval` is the new minimum number of seconds between polls. Other results are `access_denied`, `expired_token` and `invalid_grant`. Each refresh token works once: using one again revokes the connection. To survive a lost reply, send a new random `rotationKey` (at least 32 bytes, in base64url) with every refresh, and save it **before** sending the request. If no reply arrives, send the same token and key again: the reply has the same new refresh token and a new access token. This stops working once the new refresh token has been used. A used token with a missing or different key still revokes the connection. Delete the key once the new token is saved. Live updates use `GET /v1/live/ws` (LIVE_PROTOCOL.md).
 
 ## data
 
@@ -234,6 +260,19 @@ Auth column: public · userSession (church) · adminSession (staff; route-level 
 | PATCH | `/v1/admin/staff/{id}` | adminSession | Change role or disable (never the last Super Admin) |
 | POST | `/v1/admin/staff/{id}/reset-2fa` | adminSession | Reset two-step verification (re-enrol on next sign-in) |
 
+## admin-obs
+
+| Method | Path | Auth | Summary |
+|---|---|---|---|
+| GET | `/v1/admin/obs/overview` | adminSession | OBS connections, versions, latency and recent errors |
+| GET | `/v1/admin/obs/connections` | adminSession | OBS connections, newest activity first |
+| POST | `/v1/admin/obs/connections/{id}/revoke` | adminSession | Revoke a compromised OBS connection |
+| GET | `/v1/admin/obs/events` | adminSession | Recent OBS connection events and errors |
+| GET | `/v1/admin/obs/releases` | adminSession | All plugin releases, including drafts |
+| POST | `/v1/admin/obs/releases` | adminSession | Add a plugin release |
+| PATCH | `/v1/admin/obs/releases/{id}` | adminSession | Edit, publish, deprecate or disable a release |
+| PUT | `/v1/admin/obs/policy` | adminSession | Set the minimum plugin version and the compatibility notice |
+
 ## dev
 
 | Method | Path | Auth | Summary |
@@ -245,6 +284,8 @@ Auth column: public · userSession (church) · adminSession (staff; route-level 
 Both SUPER and SUPPORT: view customers and payments, reset device, extend, grant hours, re-verify payments, moderate songs and takedowns, support inbox, system health.
 SUPER only: pricing, plans and coverage, Bible translations and sources, provider settings and keys, languages, payment override, legal pages, landing SEO, admin team, audit log, suspend and trial actions. SUPPORT can never change prices or payment amounts; an override can never change an amount.
 
+OBS: both roles can view connections, events and releases, and can revoke a connection. Only SUPER can manage releases, the minimum plugin version and the compatibility notice.
+
 ## Error codes
 
-`validation` 422 · `unauthenticated` 401 · `forbidden` 403 · `csrf` 403 · `not_found` 404 · `conflict` 409 · `price_unavailable` 409 · `device_switch_required` 409 · `locked` 423 · `payment_required` 402 · `rate_limited` 429 · `provider_unavailable` 503 · `internal` 500.
+`validation` 422 · `unauthenticated` 401 · `forbidden` 403 · `csrf` 403 · `not_found` 404 · `conflict` 409 · `price_unavailable` 409 · `device_switch_required` 409 · `locked` 423 · `payment_required` 402 · `rate_limited` 429 · `provider_unavailable` 503 · `internal` 500. · `authorization_pending`, `slow_down`, `access_denied`, `expired_token`, `invalid_grant` 400 · `plugin_version_unsupported` 409 · `obs_connection_limit` 409

@@ -10,7 +10,7 @@
  */
 import { NotConnectedError, type Account, type BibleVersion, type Contribution, type DeviceState, type Plan, type SongSummary, type Subscription } from '@versefloo/api-types';
 import { planStructure, urls } from '@versefloo/config';
-import type { AccountService, AuthService, BillingService, ConsoleService, LibraryService } from './types';
+import type { AccountService, AuthService, BillingService, ConsoleService, LibraryService, ObsService } from './types';
 
 const initialsOf = (name: string) =>
   name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || '··';
@@ -337,3 +337,31 @@ export const mockConsole: ConsoleService = {
   },
 };
 
+/** One example connection. Nothing is ever approved, disconnected or released in demo mode. */
+const demoObsClient = { clientName: 'Sound desk PC', os: 'windows', osVersion: '11', arch: 'x64', obsVersion: '32.2.2', pluginVersion: '1.0.0' };
+export const mockObs: ObsService = {
+  async listConnections() {
+    await wait();
+    return { items: [{ ...demoObsClient, id: 'demo-obs', online: true, latencyMs: 42, createdAt: '2026-11-29T09:00:00.000Z', lastActiveAt: '2026-11-30T10:42:00.000Z' }], limit: 5 };
+  },
+  async disconnect() {
+    await wait();
+    throw new NotConnectedError('Disconnecting OBS Studio');
+  },
+  async disconnectAll() {
+    await wait();
+    throw new NotConnectedError('Disconnecting OBS Studio');
+  },
+  async getAuthorization() {
+    await wait();
+    return { ...demoObsClient, status: 'pending', requestedAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 600_000).toISOString() };
+  },
+  async decide() {
+    await wait();
+    throw new NotConnectedError('Connecting OBS Studio');
+  },
+  async getLatestRelease() {
+    await wait();
+    return null;
+  },
+};

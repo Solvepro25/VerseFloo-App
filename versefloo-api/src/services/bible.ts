@@ -47,10 +47,16 @@ async function localText(version: BibleVersion, ref: ScriptureRef): Promise<stri
   return selected.map((v) => v.text).join(' ');
 }
 
-export async function getPassage(code: string, reference: string, opts: { userId?: string } = {}): Promise<PassageResult> {
+/** The version if it is live and licensed and, when a church is given, included in its plan. Otherwise throws. */
+export async function usableVersion(code: string, userId?: string): Promise<BibleVersion> {
   const version = await db().bibleVersion.findUnique({ where: { code: code.toUpperCase() } });
   if (!version || version.status !== 'ACTIVE' || version.rightsStatus === 'LICENCE_MISSING') throw errors.notFound('Bible version');
-  if (opts.userId && !(await allowedVersionIds(opts.userId)).has(version.id)) throw new AppError('payment_required', `${version.name} is not included in your plan.`);
+  if (userId && !(await allowedVersionIds(userId)).has(version.id)) throw new AppError('payment_required', `${version.name} is not included in your plan.`);
+  return version;
+}
+
+export async function getPassage(code: string, reference: string, opts: { userId?: string } = {}): Promise<PassageResult> {
+  const version = await usableVersion(code, opts.userId);
   const ref = parseOne(reference);
   if (!ref) throw errors.validation('That is not a reference we recognise, e.g. "John 3:16".', { ref: 'Unrecognised reference' });
   const label = formatRef(ref);

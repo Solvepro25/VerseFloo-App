@@ -203,6 +203,8 @@ model User {
   audienceTheme        String     @default("classic")
   microphoneId         String?
   autoShow             Boolean    @default(true)
+  /// Shared appearance settings (fonts, colours, margins…) used by OBS sources. Validated by the API.
+  presentationAppearance Json?
   createdAt            DateTime   @default(now()) @db.Timestamptz(3)
   lastActiveAt         DateTime?  @db.Timestamptz(3)
   deletedAt            DateTime?  @db.Timestamptz(3)
@@ -226,6 +228,8 @@ model User {
   exports          DataExport[]
   deletionRequests DeletionRequest[]
   termsAcceptances UserTermsAcceptance[]
+  obsConnections    ObsConnection[]
+  obsAuthorizations ObsDeviceAuthorization[]
 
   @@index([status])
   @@index([createdAt])
@@ -800,6 +804,7 @@ model ServiceSession {
   metrics         Json?
   events          ServiceEvent[]
   usage           UsageLedger?
+  obsSessions     ObsSession[]
 
   @@index([userId, startedAt])
 }
@@ -1020,4 +1025,155 @@ model LandingSeo {
   ogImageKey      String?
   updatedById     String?
   updatedAt       DateTime @updatedAt @db.Timestamptz(3)
+}
+
+// ─────────────────────────────── OBS Studio ───────────────────────────────
+
+enum ObsConnectionStatus {
+  ACTIVE
+  REVOKED
+}
+
+enum ObsAuthorizationStatus {
+  PENDING
+  APPROVED
+  DENIED
+  CONSUMED
+}
+
+enum ObsReleaseSupport {
+  SUPPORTED
+  DEPRECATED
+  DISABLED
+}
+
+/// One authorised OBS installation. Token hashes only, never plaintext.
+model ObsConnection {
+  id              String              @id @default(cuid())
+  userId          String
+  user            User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status          ObsConnectionStatus @default(ACTIVE)
+  clientName      String
+  os              String
+  osVersion       String?
+  arch            String
+  obsVersion      String
+  pluginVersion   String
+  /// SHA-256 of the current access token (short-lived).
+  accessTokenHash String              @unique
+  accessExpiresAt DateTime            @db.Timestamptz(3)
+  latencyMs       Int?
+  createdAt       DateTime            @default(now()) @db.Timestamptz(3)
+  lastActiveAt    DateTime            @default(now()) @db.Timestamptz(3)
+  revokedAt       DateTime?           @db.Timestamptz(3)
+  revokedReason   String?
+  refreshTokens   ObsRefreshToken[]
+  sessions        ObsSession[]
+
+  @@index([userId, status])
+  @@index([status, lastActiveAt])
+}
+
+/// Refresh token history for one connection. Presenting a used token is treated as theft.
+model ObsRefreshToken {
+  id           String        @id @default(cuid())
+  connectionId String
+  connection   ObsConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  tokenHash    String        @unique
+  expiresAt    DateTime      @db.Timestamptz(3)
+  usedAt       DateTime?     @db.Timestamptz(3)
+  /// SHA-256 of the random key sent with the request that used this token. Allows a retry after a lost reply.
+  rotationKeyHash String?
+  createdAt    DateTime      @default(now()) @db.Timestamptz(3)
+
+  @@index([connectionId, usedAt])
+  @@index([expiresAt])
+}
+
+/// Device-grant request. Code hashes only, never plaintext.
+model ObsDeviceAuthorization {
+  id              String                 @id @default(cuid())
+  /// SHA-256 of the high-entropy device code.
+  deviceCodeHash  String                 @unique
+  /// HMAC-SHA256 of the short user code.
+  userCodeHash    String                 @unique
+  status          ObsAuthorizationStatus @default(PENDING)
+  userId          String?
+  user            User?                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clientName      String
+  os              String
+  osVersion       String?
+  arch            String
+  obsVersion      String
+  pluginVersion   String
+  intervalSeconds Int
+  lastPolledAt    DateTime?              @db.Timestamptz(3)
+  expiresAt       DateTime               @db.Timestamptz(3)
+  decidedAt       DateTime?              @db.Timestamptz(3)
+  createdAt       DateTime               @default(now()) @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@index([userId])
+}
+
+/// An OBS connection attached to a live session. One row per pair, so rejoining never adds sessions.
+model ObsSession {
+  id               String         @id @default(cuid())
+  connectionId     String
+  connection       ObsConnection  @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  serviceSessionId String
+  serviceSession   ServiceSession @relation(fields: [serviceSessionId], references: [id], onDelete: Cascade)
+  /// SHA-256 of the resume token.
+  resumeTokenHash  String         @unique
+  joinedAt         DateTime       @default(now()) @db.Timestamptz(3)
+  lastSeenAt       DateTime       @default(now()) @db.Timestamptz(3)
+  leftAt           DateTime?      @db.Timestamptz(3)
+
+  @@unique([connectionId, serviceSessionId])
+  @@index([serviceSessionId, leftAt])
+}
+
+model ObsReleaseMetadata {
+  id            String            @id @default(cuid())
+  version       String            @unique
+  support       ObsReleaseSupport @default(SUPPORTED)
+  published     Boolean           @default(false)
+  minObsVersion String
+  /// Exclusive upper bound; null = no known limit.
+  maxObsVersion String?
+  notes         String            @default("")
+  knownIssues   String            @default("")
+  /// [{ os, arch, url, sha256, sizeBytes, signed }]
+  artifacts     Json              @default("[]")
+  publishedAt   DateTime?         @db.Timestamptz(3)
+  createdAt     DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime          @updatedAt @db.Timestamptz(3)
+
+  @@index([published, publishedAt])
+}
+
+/// Single row (id = 1): which plugin versions may connect, and the notice shown to users.
+model ObsReleasePolicy {
+  id                   Int      @id @default(1)
+  minimumPluginVersion String?
+  notice               String?
+  updatedAt            DateTime @updatedAt @db.Timestamptz(3)
+}
+
+/// Connection diagnostics for support. Sensitive changes also go to AuditLog. Never holds tokens or content.
+model ObsAuditEvent {
+  id            String   @id @default(cuid())
+  at            DateTime @default(now()) @db.Timestamptz(3)
+  userId        String?
+  connectionId  String?
+  kind          String
+  code          String?
+  pluginVersion String?
+  obsVersion    String?
+  os            String?
+
+  @@index([at])
+  @@index([kind, at])
+  @@index([userId, at])
+  @@index([connectionId, at])
 }
