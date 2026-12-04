@@ -208,6 +208,27 @@ TEST_CASE("an unsafe approval page is never opened", "[controller]")
 		CHECK(url.find("evil.example") == std::string::npos);
 }
 
+TEST_CASE("a newer release is offered once OBS starts, and Download opens only the official page", "[controller]")
+{
+	const std::atomic<bool> run{false};
+	const auto serve = [&](const nlohmann::json &release) {
+		const nlohmann::json set = {{"status", 200}, {"body", {{"release", release}}}};
+		REQUIRE(http_request(mock(), "POST", "/set-release", "", set.dump(), 5s, run).status == 200);
+	};
+	serve({{"version", "9.0.0"}, {"minObsVersion", "32.0.0"}, {"maxObsVersion", nullptr}, {"notes", ""}, {"knownIssues", ""}, {"publishedAt", nullptr}, {"artifacts", nlohmann::json::array()}});
+	{
+		App app("updates"); // signed out: the check needs no sign-in
+		REQUIRE(app.until([&] { return app.visible("updateAvailable"); }));
+		CHECK(app.text("updateAvailable") == "VerseFloo for OBS 9.0.0 is available.");
+		app.click("downloadUpdate");
+		CHECK(app.opened == std::vector<std::string>{"https://versefloo.com/obs"});
+	}
+	serve(nullptr);
+	App current("noupdate");
+	current.run_for(500ms);
+	CHECK_FALSE(current.visible("updateAvailable"));
+}
+
 TEST_CASE("after approval the dock connects, controls the service, and can sign out", "[controller]")
 {
 	App app("livenow");

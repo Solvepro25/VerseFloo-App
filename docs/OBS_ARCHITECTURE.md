@@ -1,6 +1,6 @@
 # OBS architecture
 
-This is the design for phases 18–24. It describes what is being built, not what has been verified; see `VERIFICATION.md` for results.
+This is the design of the OBS plugin and its server side (addendum phases 18–27). It describes how it works, not what has been verified; see `VERIFICATION.md` for results.
 
 ## One platform, two clients
 
@@ -56,6 +56,16 @@ State-change events carry the full new state. Short-lived events (usage ticks, s
 ## Audio publisher
 
 A session has at most one publisher, which is either the console or one OBS connection. The server drops audio from anyone else. A second client that asks to publish gets `publisher_active`, naming the current publisher. A handover happens only when the user confirms it and the client sends an explicit takeover; the previous publisher is told to stop capturing.
+
+**Capture in the plugin** (`src/audio/obs_audio.cpp`, `src/session/audio_capture.cpp`):
+
+- The dock's chosen audio source (any OBS input with audio) is captured with `obs_source_add_audio_capture_callback`, only while the latest snapshot says this OBS is the connected publisher. OBS calls it on the source's audio thread with OBS's output format: planar 32-bit float at OBS's sample rate (44.1 or 48 kHz) and channel count.
+- The callback only mixes the channels down to mono and copies the block into a fixed-size single-writer, single-reader ring (2 s). It never locks, waits or allocates. A block that does not fit is dropped whole and counted. Muted audio is sent as silence.
+- The audio worker resamples to 16 kHz with a windowed-sinc filter (Blackman window, 16 zero crossings, cut-off at 90% of 8 kHz), so sound above the new limit is removed instead of folding back as noise. It cuts the result into 100 ms PCM16 frames and hands them to `SessionManager::send_audio`, which keeps at most 2 s and never sends old audio later.
+- Stopping drops everything queued and any part-filled frame, and waits until the worker confirms, so nothing from before the stop is sent afterwards. The plugin holds a reference to the captured source, so it cannot be destroyed under the callback; removing the callback waits for a running one, because OBS calls it under the source's callback lock.
+- If the user deletes the source being captured, capture stops and the plugin sends `obs.audio.stop`, so the session does not wait for audio that will never come.
+- Capture changes are made on Qt's main thread. Snapshot changes from the network worker queue one update there.
+- Limits: only OBS inputs are offered (not the output mix). Audio routed outside OBS, and devices OBS cannot open, cannot be captured. On macOS, desktop audio needs OBS's own capture source and the system's permission; on Linux, PulseAudio and PipeWire sources work as OBS exposes them. Only Windows has been run.
 
 ## OBS sign-in
 
@@ -115,6 +125,14 @@ Lifetime rules:
 - Fonts differ between systems. The plugin bundles an open-licensed default font so default output is consistent. Fonts picked by the user depend on what is installed.
 
 Rejected: a browser source (the addendum rules it out), CEF or Qt WebEngine (an extra runtime to package on three systems), and embedding OBS's text sources (they differ by platform).
+
+## Updates
+
+When the dock is created, the controller's song worker asks `GET /v1/obs/releases/latest` for this OS, architecture and OBS version, with no sign-in. Values the API would not accept are left out of the question instead of being sent. If the newest supported release is newer than this plugin (compared by number; a pre-release is older than its release), the dock shows "VerseFloo for OBS <version> is available." with a **Download** button that opens versefloo.com/obs. Versions from the server are shown only if they are plain version numbers. The plugin never downloads or replaces files. A failed check is silent and is tried again the next time OBS starts.
+
+## Packaging
+
+The official obs-plugintemplate CMake modules build and install the plugin; scripts in `versefloo-obs-plugin/scripts` and `installers/` turn that into release files, and `.github/workflows/obs-plugin.yml` runs them on Windows, macOS and Linux. Each installer writes the layout of the OBS version it finds, removes only VerseFloo's own files, and leaves the saved sign-in alone on upgrade. See `OBS_INSTALLATION.md` and `OBS_PLUGIN_RELEASES.md`.
 
 ## Data on the user's computer
 

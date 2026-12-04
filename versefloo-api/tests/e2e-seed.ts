@@ -24,6 +24,40 @@ if (kjv.verseCount === 0) {
   }
 }
 await db.bibleVersion.update({ where: { id: kjv.id }, data: { status: 'ACTIVE', verseCount: Math.max(kjv.verseCount, 7) } });
+// a second translation for translation-change tests: two verses of the World English Bible (public domain)
+const web = await db.bibleVersion.findUniqueOrThrow({ where: { code: 'WEB' } });
+if (web.verseCount === 0) {
+  const john = await db.bibleBook.upsert({ where: { versionId_code: { versionId: web.id, code: 'JHN' } }, create: { versionId: web.id, code: 'JHN', name: 'John', ordinal: 42, chapterCount: 21 }, update: {} });
+  const verses: Record<number, string> = {
+    16: 'For God so loved the world, that he gave his only born Son, that whoever believes in him should not perish, but have eternal life.',
+    17: "For God didn't send his Son into the world to judge the world, but that the world should be saved through him.",
+  };
+  for (const [verse, text] of Object.entries(verses))
+    await db.bibleVerse.upsert({ where: { versionId_bookId_chapter_verse: { versionId: web.id, bookId: john.id, chapter: 3, verse: Number(verse) } }, create: { versionId: web.id, bookId: john.id, chapter: 3, verse: Number(verse), text }, update: {} });
+  await db.bibleVersion.update({ where: { id: web.id }, data: { status: 'ACTIVE', verseCount: 2 } });
+}
+// one approved public-domain hymn, so live tests can show lyrics (live shows approved songs only)
+if (!(await db.song.findFirst({ where: { title: 'Amazing Grace (E2E)', status: 'APPROVED' } }))) {
+  await db.song.create({
+    data: {
+      title: 'Amazing Grace (E2E)',
+      author: 'John Newton',
+      credits: 'Words: John Newton (1779), public domain',
+      language: 'English',
+      rights: 'PUBLIC_DOMAIN',
+      status: 'APPROVED',
+      rightsAttested: true,
+      rightsAttestedAt: new Date(),
+      moderatedAt: new Date(),
+      stanzas: {
+        create: [
+          { ordinal: 0, label: 'Verse 1', text: 'Amazing grace! How sweet the sound\nThat saved a wretch like me!\nI once was lost, but now am found;\nWas blind, but now I see.' },
+          { ordinal: 1, label: 'Verse 2', text: "'Twas grace that taught my heart to fear,\nAnd grace my fears relieved;\nHow precious did that grace appear\nThe hour I first believed." },
+        ],
+      },
+    },
+  });
+}
 await db.planPrice.updateMany({ where: { plan: { code: 'STARTER' } }, data: { published: false } });
 const email = `e2e-admin-${randomBytes(4).toString('hex')}@example.com`;
 const password = `E2e-${randomBytes(9).toString('base64url')}`;

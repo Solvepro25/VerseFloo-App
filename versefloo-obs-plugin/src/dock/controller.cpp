@@ -12,6 +12,7 @@
 #include <QObject>
 #include <QPointer>
 
+#include "api/releases.hpp"
 #include "session/message_queue.hpp"
 
 namespace versefloo {
@@ -20,6 +21,8 @@ using namespace std::chrono_literals;
 
 namespace {
 constexpr const char *kDashboard = "https://app.versefloo.com/";
+/// The official download page. Updates are only ever offered there, never installed by the plugin.
+constexpr const char *kDownloads = "https://versefloo.com/obs";
 constexpr auto kRequestTimeout = 10s;
 constexpr const char *kBusy = "VerseFloo is still busy. Please try again in a moment.";
 
@@ -203,6 +206,15 @@ Dock *DockController::create_dock()
 	impl_->dock = new Dock(*this);
 	impl_->shown_account = impl_->sign_in->account();
 	impl_->show();
+	// once per OBS start; a failed check is not shown and is tried again next time
+	impl_->song_jobs.post([m = impl_.get()] {
+		const UpdateCheck update = check_for_update(m->api, m->sign_in->client_info(), kRequestTimeout, m->stopping);
+		if (!update.version.empty())
+			m->on_main([m, version = update.version] {
+				if (m->dock)
+					m->dock->show_update(version);
+			});
+	});
 	return impl_->dock;
 }
 
@@ -238,6 +250,11 @@ void DockController::open_sign_in_page()
 void DockController::open_dashboard()
 {
 	impl_->host.open_url(QUrl(QString::fromLatin1(kDashboard)));
+}
+
+void DockController::open_downloads()
+{
+	impl_->host.open_url(QUrl(QString::fromLatin1(kDownloads)));
 }
 
 void DockController::sign_out()

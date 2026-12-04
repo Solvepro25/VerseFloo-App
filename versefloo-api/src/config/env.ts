@@ -73,6 +73,8 @@ export const EnvSchema = z.object({
   // Speech and reasoning
   STT_PRIMARY_PROVIDER: z.enum(['GEMINI', 'DEEPGRAM', 'MOCK']).default('GEMINI'),
   STT_FALLBACK_PROVIDER: z.enum(['GEMINI', 'DEEPGRAM', 'MOCK', 'NONE']).default('DEEPGRAM'),
+  /** MOCK speech only (never production): lines separated by '|', one emitted every 5 audio frames. For end-to-end tests. */
+  STT_MOCK_SCRIPT: z.string().max(2000).default(''),
   GEMINI_API_KEY: z.string().default(''),
   GEMINI_TRANSCRIBE_MODEL: z.string().default(''),
   GEMINI_LIVE_URL: z

@@ -65,3 +65,17 @@ Base URL `API_BIBLE_BASE_URL` (default `https://rest.api.bible/v1`), header `api
 | Church email and name | Resend (emails), Paystack (checkout) | Yes (account) |
 | Payment details | Paystack only (VerseFloo stores card brand and last 4 digits, plus an encrypted authorisation code) | Last 4 only |
 | Errors | Sentry (scrubbed; no bodies, cookies, OTPs, tokens, audio, transcripts, lyrics) | – |
+
+## OBS Studio plugin
+
+The OBS plugin (`versefloo-obs-plugin/`) is a second client of the same API, not a separate provider: it uses the existing accounts, subscription, Bible and song catalogue and speech pipeline. Details: `OBS_ARCHITECTURE.md`, `OBS_INSTALLATION.md`.
+
+| Piece | Purpose | Status |
+|---|---|---|
+| Device sign-in (`/v1/obs/device-authorization`, `/device-token`) and the approval page in the customer app | Connect an OBS computer to an account without a password in OBS | Verified on Windows against the real API (local HTTP); approval sent straight to the API in the in-OBS tests |
+| Live gateway for OBS (`/v1/live/ws` with a Bearer token) | Shared presentation state, commands both ways, audio from OBS | Verified on Windows inside OBS 32.2.2 and 33.0.3 against the real API; speech mocked |
+| Audio from OBS | OBS's audio capture callback, converted to 16 kHz mono PCM16 in 100 ms frames, sent only while that OBS is the session's audio source | Verified inside OBS (frames reach the speech pipeline at 10 a second); real speech providers blocked by missing credentials |
+| Releases (`/v1/obs/releases/latest`, `/compatibility`) | Update check in the dock; downloads on versefloo.com/obs | Unit-tested against a mock server; no release published yet |
+| Code signing (Windows Authenticode, Apple Developer ID and notarization) | Signed installers | Blocked by missing certificates |
+
+**Data flows added by OBS:** audio from the chosen OBS source goes to VerseFloo's API only while listening is on and that OBS is the audio source, and from there to Gemini or Deepgram as above. It is never stored. The plugin keeps its sign-in in the system's secure storage and nothing else about the account; see `OBS_INSTALLATION.md` → "What is stored on this computer".

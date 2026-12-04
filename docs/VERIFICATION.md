@@ -47,16 +47,16 @@ The six updated tests were rerun: **6/6 passed (Verified)**. The other 335 were 
 
 ## Packaging
 
-`python scripts/package-zips.py` writes `dist-zips/landing-page.zip`, `main-app.zip`, `admin-dashboard.zip` and `versefloo-api.zip`. Every ZIP was checked for its README, `.env.example`, `docs/` and lockfile, and for the absence of `.env`, `node_modules` and build output. Each was then unpacked into a fresh folder outside the repository and built there **(Verified)**:
+`python scripts/package-zips.py` writes the four ZIPs of decision D24 to `dist-zips/`: `landing-main-app.zip`, `admin-dashboard.zip`, `versefloo-api.zip` and `versefloo-obs-plugin.zip`. On 2026-12-04 each was checked for its README, `.env.example` files, `docs/` (including the OBS pages) and lockfile, and for the absence of `.env`, `node_modules`, build output and debug symbols. Each was then unpacked into a fresh folder outside the repository and built there **(Verified)**:
 
-| ZIP | Install (frozen lockfile) | Typecheck | Build | Extra |
+| ZIP | Install | Typecheck | Build | Tests |
 |---|---|---|---|---|
-| landing-page.zip | ✓ pnpm | ✓ | ✓ next build (live mode) | – |
-| main-app.zip | ✓ pnpm | ✓ | ✓ next build (live mode) | – |
-| admin-dashboard.zip | ✓ pnpm | ✓ | ✓ next build (live mode) | – |
-| versefloo-api.zip | ✓ npm ci | ✓ | ✓ tsc + prisma generate | 85/85 unit tests |
+| landing-main-app.zip (landing site and customer app) | ✓ pnpm, frozen lockfile | ✓ | ✓ both apps, next build (live mode) | – |
+| admin-dashboard.zip | ✓ pnpm, frozen lockfile | ✓ | ✓ next build (live mode) | – |
+| versefloo-api.zip | ✓ npm ci | ✓ | ✓ tsc + prisma generate | ✓ unit tests |
+| versefloo-obs-plugin.zip | ✓ CMake fetched its pinned dependencies | – | ✓ core and network libraries and tests (MSVC) | ✓ 67 of 67 (the dock suite needs Qt, which a fresh build does not have); the included Windows release files match `SHA256SUMS.txt`; every shell script parses |
 
-The ZIPs were regenerated once more afterwards to include the final documentation; no source code changed.
+The plugin ZIP also contains the CI workflow and the unsigned Windows release files built on 2026-12-04 (`release/1.0.0/`).
 
 ## Not verified / blocked
 
@@ -74,31 +74,37 @@ The ZIPs were regenerated once more afterwards to include the final documentatio
 | Bible text imports (KJV and the others) | Not run | Owner must confirm the acquisition source (see BIBLE_TRANSLATION_SOURCES.md). Tests use a 7-verse fixture. |
 | Microphone → AudioWorklet in a real browser with real speech | Not verified | Needs speech provider keys; the server pipeline is tested with the replay harness |
 
-## OBS Studio addendum (in progress, 2026-12-01)
+## OBS Studio addendum (2026-12-04)
 
-Phases 17 to 19 are done. Phases 20 (sign-in) and 21 (dock) are done on Windows. The code for phases 25 and 26 is written. This section lists only what was run. Windows 11, PostgreSQL 16 on a private port, no real Redis.
+All phases (17 to 29) have been worked through; the summary is `OBS_REPORT.md`. This section lists only what was run. Windows 11 x64, PostgreSQL 16 on a private port, no real Redis, mock email and speech. Portable OBS 32.2.2 and 33.0.3.
 
 | Item | Result | Label |
 |---|---|---|
 | API suite | 219 of 219 passed: the original 120 and 99 new. Covers the seven sync scenarios, device authorization, token rotation, reuse and retries after a lost reply, revocation, ordering, snapshots, repeated commands, the single audio source, entitlement, subscription rules, usage, failover, admin roles and data deletion | Verified on one API instance; speech Mock-tested |
 | Several API instances with real Redis | Commands and audio are forwarded between instances, but this was not run | Not verified |
-| Browser suite, mock mode | 374 passed and 724 skipped (mostly shared tests that do not apply to that app). 2 did not run because the computer slept; when rerun, both were skipped as expected. Includes 33 new OBS tests and the existing design comparisons | Mock-tested |
-| Web console syncing with the real API in a browser | No end-to-end browser test yet. The plugin test below uses a console socket, not a browser | Not verified |
-| Plugin core and SessionClient | 43 tests passed, normally and with AddressSanitizer (MSVC). The 20 SessionClient tests were not run before its code was written, so ten rules were then broken on purpose, one at a time: the tests caught all ten | Verified on Windows |
-| Plugin networking, SessionManager, sign-in, renewal and song requests | 46 tests against a local mock server passed, normally and with AddressSanitizer. Before the song and shared-token tests were added, the other 41 passed 10 times out of 10 in random order. An untrusted certificate was refused, and a public website's certificate was accepted | Mock-tested on Windows |
-| Control dock | 40 tests (31 for the dock, 9 for its controller) using real Qt widgets; the controller tests also use the real sign-in, SessionManager and event loop, with the mock server. They passed normally and with AddressSanitizer. They caught all 42 mistakes put in the dock, its controller, song requests and shared-token code on purpose, one at a time; three needed extra tests first, and one was rewritten because its first version changed nothing the user would see | Mock-tested on Windows |
-| Windows Credential Manager | Save, replace, load and delete against the real service, with no entries left behind | Verified on Windows |
-| Plugin sign-in and session code with the real API and database | `tests/e2e_api.mjs`: 12 of 12 checks passed, plus 59 inside the test program. Covers sign-in and approval, joining, commands both ways, translation, appearance and mode messages, audio control (silence only), renewing the token while connected, restarting with the saved sign-in, and removing access (signed out in 86 ms). No sign-in code or bearer token was found in the debug log. Email and speech were mocks, and this did not run inside OBS | Verified on Windows over local HTTP |
-| One plugin build for both OBS versions | The same DLL, built for 32.0.0 with sign-in and the dock, passed all 10 load-test checks in portable OBS 32.2.2 and 33.0.3. The worker stopped before unload, the plugin added no leaks, OBS saved the dock's position, and the scene collection held only the audio source choice. It did not include sources or audio capture | Verified on Windows x64 |
-| Dock inside OBS with the real API and database | `tests/e2e_obs.mjs`, run in OBS 32.2.2 and 33.0.3: 23 of 23 checks passed in both, using Windows UI Automation. Covers sign-in and approval, Credential Manager, commands both ways between the dock and a scripted console socket (not a browser), error messages, song search, restarting OBS without signing in again, signing out, clean exits, and a search for codes, account details and content in the logs and OBS's settings. Approval was sent straight to the API, so the approval page and the button that opens it were not used. Email and speech were mocks. Not used inside OBS: audio sources and listening, Start and Stop Session, appearance, translation, suggestions, lyrics buttons and Add to Current Set | Verified on Windows x64 over local HTTP |
-| Dock and OBS's startup time | At first, creating the dock and adding it to OBS froze OBS for 2.1 s (32.2.2) and 2.8 s (33.0.3). Its contents are now created when it is first opened. With the dock closed, adding it took about 1 ms. With the final code, OBS's own profiler measured 3.0 to 3.8 ms to start the whole plugin. In a test program with OBS's themes, the first opening took 0.2 to 0.5 s and later openings about 10 ms; this was not timed inside OBS. If the dock was left open, its first opening happens while OBS starts | Closed dock: Verified on Windows; opening time: measured outside OBS |
-| UBSan and ThreadSanitizer | MSVC does not support them | Not verified |
-| macOS Keychain, Linux Secret Service and the encrypted-file fallback | Written, but never compiled or run | Not verified |
-| macOS and Linux builds, installers, signing, notarization | Not started | Not verified |
+| Browser suite, mock mode | Last run 2026-12-01: 374 passed and 724 skipped (mostly shared tests that do not apply to that app), including 33 OBS tests. The web apps, packages and browser tests have not changed since | Mock-tested |
+| Web console syncing with the real API in a browser | The sync tests use a scripted console socket, not a browser | Not verified |
+| Plugin unit tests | 68 of 68 CTest entries (the network and dock entries each run a whole suite against the mock server): core rules, audio conversion, WebSocket, sign-in, renewal, songs, the update check, the dock and its controller with real Qt widgets, and text drawing. With AddressSanitizer (MSVC): 68 of 68 | Verified on Windows (network parts Mock-tested) |
+| Deliberate bugs | Earlier phases: the dock, controller, song and shared-token code caught 42 of 42, the sources 26 of 31 and then more after stronger tests. Today: the audio code caught 5 of 10 at first; two tests were added for the two real gaps (audio still queued at stop, a full queue taking part of a block) and three planted bugs were rewritten so they compiled, then 10 of 10. The update check caught 8 of 8 | Verified on Windows |
+| Windows Credential Manager | Save, replace, load and delete against the real service | Verified on Windows |
+| Plugin sign-in and session code with the real API | `tests/e2e_api.mjs`: 12 of 12 checks, plus 59 inside the test program. Sign-in and approval, joining, commands both ways, renewal while connected, restart with the saved sign-in, revocation; no sign-in code or bearer token in the debug log | Verified on Windows over local HTTP |
+| Load test | The current DLL: 10 of 10 checks in OBS 32.2.2 and 33.0.3, OBS's own leak count equal with and without the plugin. Earlier control-run failures were caused by the in-OBS tests leaving OBS pointed at a deleted test scene collection; the tests now restore OBS's choice, and the load test passes straight after them | Verified on Windows x64 |
+| Dock inside OBS | `tests/e2e_obs.mjs`: 23 of 23 in each OBS version (sign-in, Credential Manager, commands both ways, errors, song search, restart, sign-out, no secrets in logs or settings) | Verified on Windows x64 over local HTTP |
+| Sources inside OBS | `tests/e2e_sources.mjs`: 32 of 32 in each OBS version. All three sources at the canvas size; empty when signed out and when disconnected (old content gone 314 ms after the connection dropped, in both versions); the right item in each source without refreshing; colours, opacity and alignment checked by pixel; the verse chosen during a network drop appears after reconnecting; 300 sources created and deleted during 24 to 25 verse changes; average frame time 0.9 to 1.1 ms with no late frames; settings survive a restart; only display settings in the scene file; disconnecting the computer empties the sources and deletes the saved sign-in | Verified on Windows x64 |
+| Listening from OBS | `tests/e2e_audio.mjs`: 14 of 14 in each OBS version. A Media Source playing a tone is the chosen source; Start Listening makes OBS the session's audio source; its audio reached the speech pipeline and the console showed the verses the mock "heard" (first after 1.9 s); OBS sent 9.6 to 9.9 frames a second for as long as it listened, none refused or dropped; Stop Listening and deleting the source both stopped listening; no audio files written, no speech text in OBS's or the API's logs | Verified on Windows x64 (speech Mock-tested) |
+| Sync scenarios inside OBS | `tests/e2e_sync.mjs`: 13 of 13 in each OBS version. Scenarios 1, 2, 4, 5 and 7, and translation from the console to OBS. Choosing a translation in the dock's drop-down cannot be driven by Windows UI Automation (Qt does not report it as the user's choice), so that direction is covered by `test_dock.cpp` and the API's scenario 3 test. Scenario 6 is in the sources test | Verified on Windows x64 (speech Mock-tested) |
+| Dock and OBS's startup time | With the dock closed, adding it takes about 1 ms; OBS's profiler measured 3.0 to 3.8 ms to start the whole plugin | Verified on Windows |
+| Windows installer | `scripts/package-windows.cmd` built the installer, the zip and `SHA256SUMS.txt` (checked); NSIS 3.10 compiled the script with warnings as errors. Not run: installing needs an administrator prompt | Built; install Not verified |
+| Code signing, notarization | No Windows certificate, no Apple credentials | Blocked by missing credentials |
+| macOS and Linux builds, packages, Keychain and Secret Service storage | Code, scripts and the CI workflow are written and syntax-checked; never built or run | Not verified |
+| CI workflow | Parsed; never run on GitHub | Not verified |
+| UBSan and ThreadSanitizer | MSVC does not support them; the CI workflow runs AddressSanitizer and UBSan on Linux | Not verified |
 
 Problems found and fixed while adding OBS support: the address opened after sign-in could lead to another site; suspending an account did not sign out its live console; after the server ended a session, the console could start listening again when it reconnected; a Bible version outside the church's plan could be selected, although its text stayed blocked. In the new OBS sign-in, a lost renewal reply could have looked like token theft and signed OBS out (fixed before release, see D28).
 
-Problems found in the new dock and fixed before release. Unit tests had missed all of these; they were found by running it in real OBS, or in the pictures and log times from those runs: a freeze of 2 to 3 seconds while OBS started, caused partly by five hidden sections opening briefly as separate windows; the sign-in and service pages showing together when the dock was first opened; a floating dock opening about 115 pixels wide; OBS's theme colouring the section headings as if they were switched on; screen readers hearing "Your code" instead of the sign-in code; and a service clock that stood still during present-only services. Each one now has a test that failed before its fix. Earlier, a picture from the test program had shown that Auto and Manual looked alike, which is fixed and tested too.
+Problems found in the new dock and fixed before release, by running it in real OBS: a freeze of 2 to 3 seconds while OBS started; the sign-in and service pages showing together; a floating dock opening about 115 pixels wide; OBS's theme colouring the section headings as if switched on; screen readers hearing "Your code" instead of the code; a service clock that stood still during present-only services. Each now has a test that failed before its fix.
+
+Problems found today: audio OBS pushed straight after listening started could be thrown away (fixed: stopping now waits for the worker, and starting never clears the queue); the test cleanup never removed a leftover sign-in, because `cmdkey` rejects the quoting Node uses (fixed); the in-OBS tests left OBS pointed at deleted scene collections (fixed). Live shows approved songs only, so the end-to-end seed now adds an approved public-domain hymn.
 
 ## Security checks (Verified by tests or code review)
 

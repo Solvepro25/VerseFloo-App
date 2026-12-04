@@ -75,6 +75,9 @@ class Auth:
 AUTH = Auth()
 CHURCHES: dict = {}
 CHURCHES_LOCK = threading.Lock()
+# GET /v1/obs/releases/latest replies with this until a test changes it with POST /set-release
+RELEASE = {"status": 200, "body": {"release": None}, "query": ""}
+RELEASE_LOCK = threading.Lock()
 
 
 class Handler(socketserver.StreamRequestHandler):
@@ -100,6 +103,22 @@ class Handler(socketserver.StreamRequestHandler):
             with AUTH.lock:
                 log = dict(AUTH.log)
             return self.reply(200, log)
+        if path == "/set-release":
+            with RELEASE_LOCK:
+                RELEASE.update(json.loads(body))
+            return self.reply(200, {})
+        if path == "/release-query":
+            with RELEASE_LOCK:
+                return self.reply(200, {"query": RELEASE["query"]})
+        if path.startswith("/v1/obs/releases/latest"):
+            with RELEASE_LOCK:
+                RELEASE["query"] = path.partition("?")[2] + ("|auth" if "authorization" in headers else "")
+                status, reply = RELEASE["status"], RELEASE["body"]
+            if isinstance(reply, str):  # a body that is not valid JSON
+                data = reply.encode("utf-8")
+                self.wfile.write(f"HTTP/1.1 {status} Test\r\nContent-Type: application/json\r\nContent-Length: {len(data)}\r\nConnection: close\r\n\r\n".encode() + data)
+                return None
+            return self.reply(status, reply)
         if path.startswith("/v1/obs/songs"):
             return self.songs(method, path, headers.get("authorization", "").removeprefix("Bearer "))
         if path.startswith("/v1/obs/"):

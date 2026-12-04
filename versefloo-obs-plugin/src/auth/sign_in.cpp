@@ -646,6 +646,11 @@ uint64_t SignIn::account() const
 	return impl_->generation;
 }
 
+const ClientInfo &SignIn::client_info() const
+{
+	return impl_->info; // set once, never changed
+}
+
 bool SignIn::not_saved() const
 {
 	std::lock_guard lock(impl_->ui);

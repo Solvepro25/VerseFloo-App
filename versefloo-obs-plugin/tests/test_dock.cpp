@@ -52,6 +52,7 @@ struct Fake : DockActions {
 	void cancel_connect() override { calls.push_back("cancel"); }
 	void open_sign_in_page() override { calls.push_back("open"); }
 	void open_dashboard() override { calls.push_back("dashboard"); }
+	void open_downloads() override { calls.push_back("downloads"); }
 	void sign_out() override { calls.push_back("sign out"); }
 	void reconnect() override { calls.push_back("reconnect"); }
 	bool command(const std::string &type, const std::string &fields) override
@@ -936,6 +937,38 @@ TEST_CASE("problems and warnings are visible", "[dock]")
 	CHECK_FALSE(ui.visible("notice"));
 	CHECK_FALSE(ui.visible("updateAdvised"));
 	CHECK_FALSE(ui.visible("notSaved"));
+}
+
+TEST_CASE("a newer release is offered with a Download button that only opens the download page", "[dock]")
+{
+	Ui ui;
+	ui.show(live());
+	CHECK_FALSE(ui.visible("updateAvailable"));
+	CHECK_FALSE(ui.visible("downloadUpdate"));
+	ui.dock.show_update("1.2.0");
+	CHECK(ui.visible("updateAvailable"));
+	CHECK(ui.text("updateAvailable") == "VerseFloo for OBS 1.2.0 is available.");
+	ui.click("downloadUpdate");
+	CHECK(ui.fake.calls == std::vector<std::string>{"downloads"});
+	CHECK(ui.fake.commands.empty());
+	ui.dock.show_update("");
+	CHECK_FALSE(ui.visible("updateAvailable"));
+}
+
+TEST_CASE("an update found before the dock is first opened still appears", "[dock]")
+{
+	Fake fake;
+	Dock dock(fake);
+	dock.setAttribute(Qt::WA_DontShowOnScreen);
+	dock.show_update("2.0.0");
+	dock.show_state(live(), {}, false);
+	CHECK(dock.findChildren<QWidget *>().isEmpty()); // not built yet
+	dock.show();
+	QCoreApplication::processEvents();
+	auto *label = dock.findChild<QLabel *>(QStringLiteral("updateAvailable"));
+	REQUIRE(label);
+	CHECK(label->isVisibleTo(&dock));
+	CHECK(label->text() == QStringLiteral("VerseFloo for OBS 2.0.0 is available."));
 }
 
 TEST_CASE("account buttons, with a second click to sign out", "[dock]")

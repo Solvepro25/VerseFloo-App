@@ -8,10 +8,11 @@
 #   obs_ui.ps1 <process ID> click <control>     press a button
 #   obs_ui.ps1 <process ID> set <control> <v>   put text in a field
 #   obs_ui.ps1 <process ID> menu <menu> <item>  choose a menu item, such as: menu Docks VerseFloo
+#   obs_ui.ps1 <process ID> select <list> <item>  choose the first item whose name contains <item>, in a list or drop-down
 #   obs_ui.ps1 <process ID> shot <file.png> [title]   save a picture of the window with that title
 param(
     [Parameter(Mandatory)][int]$ProcessId,
-    [Parameter(Mandatory)][ValidateSet('dump', 'text', 'click', 'set', 'menu', 'shot')][string]$Action,
+    [Parameter(Mandatory)][ValidateSet('dump', 'text', 'click', 'set', 'menu', 'select', 'shot')][string]$Action,
     [string]$Target = '',
     [string]$Value = ''
 )
@@ -97,6 +98,33 @@ switch ($Action) {
             if ($name -eq $Target) { $item.GetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern).Expand() }
             else { Invoke-Control $item }
         }
+    }
+    'select' {
+        $c = Find-Control $Target
+        if ($null -eq $c) { throw "No control called $Target" }
+        if (-not $c.Cached.IsEnabled) { throw "$Target is turned off" }
+        $expand = $null
+        if ($c.TryGetCurrentPattern([System.Windows.Automation.ExpandCollapsePattern]::Pattern, [ref]$expand)) {
+            $expand.Expand() # a drop-down's list is its own window, so look for windows again
+            Start-Sleep -Milliseconds 300
+            $windows = @($ae::RootElement.FindAll($scope::Children, $mine))
+        }
+        $type = [System.Windows.Automation.ControlType]::ListItem
+        # a drop-down's items are in its own window; a list's are inside it
+        $candidates = if ($null -ne $expand) { Get-Controls | ForEach-Object { $_.Cached } } else { $c.FindAll($scope::Subtree, $mine) | ForEach-Object { $_.Current } }
+        $names = @($candidates | Where-Object { $_.ControlType -eq $type } | ForEach-Object { $_.Name })
+        $item = $null
+        foreach ($e in @(if ($null -ne $expand) { Get-Controls } else { $c.FindAll($scope::Subtree, $mine) })) {
+            $info = if ($null -ne $expand) { $e.Cached } else { $e.Current }
+            if ($info.ControlType -eq $type -and $info.Name -like "*$Value*") { $item = $e; break }
+        }
+        if ($null -eq $item) {
+            if ($null -ne $expand) { $expand.Collapse() }
+            throw "No item called $Value in $Target (items: $($names -join '; '))"
+        }
+        $item.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+        if ($null -ne $expand) { $expand.Collapse() }
+        "selected $Value"
     }
     'shot' {
         # a floating dock is listed inside the main window, not beside it

@@ -30,6 +30,8 @@ public:
 	/// Opens the approval page, after checking its address.
 	virtual void open_sign_in_page() = 0;
 	virtual void open_dashboard() = 0;
+	/// Opens the official download page. The plugin never downloads or replaces files itself.
+	virtual void open_downloads() = 0;
 	virtual void sign_out() = 0;
 	virtual void reconnect() = 0;
 	/// False if the command could not be queued. `fields` is a JSON object.
@@ -59,6 +61,8 @@ public:
 	void forget_account();
 	/// A short message about something other than a command.
 	void show_message(const std::string &message);
+	/// A newer release for this computer, or empty for none.
+	void show_update(const std::string &version);
 
 	QSize sizeHint() const override;
 

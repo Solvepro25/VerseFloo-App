@@ -2,7 +2,7 @@
 // Starts, controls and closes a portable copy of OBS (Windows), for the tests that run inside it. It
 // never moves the mouse, opens a browser, or touches the normal OBS install.
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sleep, until } from './e2e_common.mjs';
@@ -24,7 +24,8 @@ export function refuseIfSignedIn() {
 /** Call it only after refuseIfSignedIn(): any sign-in here now is the test's own. */
 export function deleteTestSignIn() {
   for (let attempt = 0; attempt < 3 && savedSignIns() > 0; attempt++) {
-    const result = spawnSync('cmdkey', [`/delete:${STORE}`], { encoding: 'utf8' });
+    // cmdkey wants the quotes around the name only; Node would put them around the whole argument
+    const result = spawnSync('cmdkey', [`/delete:"${STORE}"`], { encoding: 'utf8', windowsVerbatimArguments: true });
     if (savedSignIns() > 0) console.error(`      cmdkey could not delete the test sign-in (exit ${result.status}): ${(result.stdout + result.stderr).trim()}`);
   }
 }
@@ -37,6 +38,27 @@ export class ObsApp {
     this.config = path.join(folder, 'config/obs-studio');
     this.logs = path.join(this.config, 'logs');
     this.process = null;
+    // a test's --collection becomes OBS's saved choice, so it is put back each time OBS closes
+    this.ini = path.join(this.config, 'user.ini');
+    this.savedCollection = this.collectionSetting();
+  }
+
+  /** OBS's saved scene collection choice, from user.ini. */
+  collectionSetting() {
+    try {
+      const text = readFileSync(this.ini, 'utf8');
+      return ['SceneCollection', 'SceneCollectionFile'].map((key) => [key, text.match(new RegExp(`^${key}=(.*)$`, 'm'))?.[1]]).filter(([, value]) => value !== undefined);
+    } catch {
+      return [];
+    }
+  }
+
+  /** Puts back the scene collection choice OBS had before the test. Call it only while OBS is closed. */
+  restoreCollection() {
+    if (!this.savedCollection.length || !existsSync(this.ini)) return;
+    let text = readFileSync(this.ini, 'utf8');
+    for (const [key, value] of this.savedCollection) text = text.replace(new RegExp(`^${key}=.*$`, 'm'), `${key}=${value}`);
+    writeFileSync(this.ini, text);
   }
 
   static isPortable(folder) {
@@ -68,8 +90,12 @@ export class ObsApp {
       await until('OBS to close', () => p.exitCode !== null, 10_000).catch(() => null);
     }
     const code = p.exitCode;
-    if (code === null) p.kill();
+    if (code === null) {
+      p.kill();
+      await until('OBS to end', () => p.exitCode !== null || p.signalCode !== null, 10_000).catch(() => null);
+    }
     this.process = null;
+    this.restoreCollection();
     return code;
   }
 

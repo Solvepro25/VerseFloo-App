@@ -53,7 +53,9 @@ Every call was found in the headers of **both** 32.0.0 and 33.0.3.
 | Sources | `obs_register_source`, flags `OBS_SOURCE_VIDEO`, `OBS_SOURCE_CUSTOM_DRAW`, `OBS_SOURCE_SRGB`, `obs_source_update_properties` |
 | Safe references | `obs_source_get_weak_source`, `obs_weak_source_get_source`, `obs_weak_source_release`, `obs_source_get_uuid`, `obs_get_source_by_uuid` |
 | Graphics | `obs_enter_graphics`, `obs_leave_graphics`, `gs_texture_create`, `gs_texture_set_image`, `gs_texture_destroy`, `gs_blend_function_separate`, `gs_effect_set_texture_srgb`, `gs_enable_framebuffer_srgb` |
-| Audio | `obs_enum_sources`, `obs_source_get_output_flags`, `obs_source_add_audio_capture_callback`, `obs_source_remove_audio_capture_callback`, `obs_get_audio_info`, `audio_resampler_create`, `audio_resampler_resample`, `audio_resampler_destroy` |
+| Audio | `obs_enum_sources`, `obs_source_get_output_flags`, `obs_source_removed`, `obs_get_source_by_uuid`, `obs_source_add_audio_capture_callback`, `obs_source_remove_audio_capture_callback`, `obs_get_audio_info`, `get_audio_channels`; the `source_remove` signal. Capture callbacks receive OBS's output format, planar float (`obs-source.c`, 32.0.0). The plugin resamples to 16 kHz itself (`src/session/audio_capture.cpp`) instead of using `audio_resampler_*`, so the conversion is the same on every system and can be unit-tested |
+
+The audio calls added on 2026-12-04 (`obs_source_removed`, `get_audio_channels`, the `source_remove` signal) were checked in the 32.0.0 headers and source, and ran inside OBS 33.0.3 in `tests/e2e_audio.mjs`; the 33.0.3 headers were not opened for them.
 
 **Dock API by version** (headers checked at 30.0.0, 31.0.0, 32.0.0 and 33.0.3):
 

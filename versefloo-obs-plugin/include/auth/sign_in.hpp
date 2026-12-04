@@ -92,6 +92,8 @@ public:
 	/// Changes on every sign-in and sign-out. If it changed during a request, the reply belongs to the
 	/// old account. It never waits.
 	uint64_t account() const;
+	/// What this OBS tells the server about itself (never a token).
+	const ClientInfo &client_info() const;
 	/// True if the sign-in works now but could not be saved, so it is lost when OBS closes.
 	bool not_saved() const;
 

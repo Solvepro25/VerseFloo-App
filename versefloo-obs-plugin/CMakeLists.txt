@@ -89,6 +89,7 @@ add_library(
   STATIC
   src/api/endpoint.cpp
   src/api/http.cpp
+  src/api/releases.cpp
   src/api/songs.cpp
   src/auth/sign_in.cpp
   src/session/session_manager.cpp
@@ -167,6 +168,7 @@ if(VERSEFLOO_BUILD_TESTS)
     tests/test_e2e.cpp
     tests/test_manager.cpp
     tests/test_network.cpp
+    tests/test_releases.cpp
     tests/test_songs.cpp
   )
   target_link_libraries(

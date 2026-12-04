@@ -187,11 +187,9 @@ async function run() {
   const next = await untilShot('the next verse', 'Scripture', (p) => p.difference(johnSettled) > 1000);
   check('a verse change in the web console updates the source without refreshing', next.ink() > 1000);
 
-  // a new test database has no songs; a church can always use the songs it has contributed
-  const findSong = async () => ((await call('GET', '/v1/songs?q=')).items ?? [])[0];
-  if (!(await findSong()))
-    await call('POST', '/v1/songs', { title: 'Morning Light Test', author: 'Test Writer', language: 'English', lyrics: 'Morning light is breaking\nEvery heart is waking\n\nSing to the Lord a new song\nSing to the Lord all day long', credits: 'Test Writer, public domain test text', rightsConfirmed: true });
-  const song = await findSong();
+  // live shows approved songs only; versefloo-api/tests/e2e-seed.ts adds one to a test database
+  const song = ((await call('GET', '/v1/songs?q=')).items ?? []).find((s) => !s.mine); // others' songs are listed only once approved
+  if (!song) throw new Error('the test database has no approved song: run versefloo-api/tests/e2e-seed.ts against it first');
   send({ type: 'show.song', songId: song.id, stanza: 0 });
   await untilShot('the lyrics', 'Lyrics', (p) => p.ink() > 1000);
   await untilShot('the scripture to go', 'Scripture', (p) => p.ink() === 0);

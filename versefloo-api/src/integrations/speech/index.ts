@@ -217,7 +217,11 @@ export async function speechProvider(slot: Slot): Promise<SpeechProvider | null>
   if (factoryOverride) return factoryOverride(slot);
   const cfg = await resolveProvider(slot);
   if (!cfg.enabled || cfg.provider === 'NONE') return null;
-  if (cfg.provider === 'MOCK') return new MockSpeech(`MOCK_${slot}`, []);
+  if (cfg.provider === 'MOCK') {
+    // a scripted line every few audio frames, so an end-to-end test can tell that audio arrived
+    const script = slot === 'SPEECH_PRIMARY' ? env().STT_MOCK_SCRIPT.split('|').map((l) => l.trim()).filter(Boolean) : [];
+    return new MockSpeech(`MOCK_${slot}`, script);
+  }
   if (!cfg.apiKey || !cfg.modelId) throw new Error(`${cfg.provider} is not configured (key and model ID are required)`);
   if (cfg.provider === 'GEMINI') return new GeminiLive(cfg.apiKey, cfg.modelId);
   if (cfg.provider === 'DEEPGRAM') return new DeepgramLive(cfg.apiKey, cfg.modelId);

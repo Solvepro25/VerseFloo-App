@@ -52,3 +52,20 @@ Lighthouse 12 removed the PWA category. The PWA checks it used to make (manifest
 ## Windows note
 
 Build from a working directory whose drive letter is upper case (`C:\…`). With a lower-case `c:\…` cwd, webpack resolves Next's client modules under two paths and every page fails with "invariant expected layout router to be mounted". `common.routes.spec.ts` catches this, because the error is logged to the console. In Git Bash, `cd /c/...` gives an upper-case drive.
+
+## OBS plugin
+
+Commands and requirements are in `versefloo-obs-plugin/README.md`; results are in `VERIFICATION.md`.
+
+| Suite | What it covers | Where |
+|---|---|---|
+| Unit (Catch2, CTest) | Ordering rules, parsing, queues, subscriptions, audio conversion, WebSocket framing, reconnect timing; network, sign-in, songs and the update check against `tests/mock_server.py`; the dock, its controller and text drawing with real Qt widgets. Run normally and with AddressSanitizer (`scripts\test-windows.cmd asan`); CI adds Linux with AddressSanitizer and UBSan | `versefloo-obs-plugin/tests/test_*.cpp` |
+| Load test | OBS starts and closes cleanly with the plugin, adds no leaks, and saves only the audio source choice; compared against a run without the plugin | `scripts/smoke_test_obs.py` |
+| Plugin and real API | Sign-in, joining, commands both ways, token renewal, restart, revocation, with no tokens in logs | `tests/e2e_api.mjs` |
+| Inside OBS (Windows, portable OBS, real API) | Dock (`e2e_obs.mjs`), the three sources and their pictures (`e2e_sources.mjs`), listening from an OBS audio source (`e2e_audio.mjs`), and the addendum's sync scenarios with the web console (`e2e_sync.mjs`). They use Windows UI Automation and a Lua script inside OBS, never the mouse or keyboard | `versefloo-obs-plugin/tests/e2e_*.mjs` |
+| API | Device authorization, tokens, the seven sync scenarios with a scripted OBS client, publisher rules, entitlement, usage, admin roles | `versefloo-api/tests/**/obs-*.test.ts` |
+| Browser | `/integrations/obs` in the customer app, the admin OBS section and the public OBS page | `tests/specs/*.obs.spec.ts` |
+
+New tests are checked by breaking the code on purpose, one change at a time, and confirming a test fails (see `VERIFICATION.md` for counts).
+
+The end-to-end tests need a test database prepared with `npx prisma migrate deploy`, `npx tsx prisma/seed.ts` and `npx tsx tests/e2e-seed.ts` (KJV and WEB test verses and an approved public-domain hymn). Point the API's own Vitest run at a different database, so it does not change what the end-to-end tests expect.

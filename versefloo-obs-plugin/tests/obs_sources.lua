@@ -76,6 +76,14 @@ function commands.add(scene, id, name, json)
 	return create_in(scene, id, name, json)
 end
 
+--- Deletes a source, the way the user deleting it in OBS would.
+function commands.remove(name)
+	return with_source(name, function(source)
+		obs.obs_source_remove(source)
+		return tostring(obs.obs_source_removed(source))
+	end)
+end
+
 function commands.set(name, json)
 	return with_source(name, function(source)
 		update(source, json)

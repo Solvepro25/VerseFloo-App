@@ -56,7 +56,8 @@ let apiLog = '';
 /** Everything the API has logged so far. */
 export const apiOutput = () => apiLog;
 
-export async function startApi(database) {
+/** `extra` adds or replaces settings, for example a script for the mock speech provider. */
+export async function startApi(database, extra = {}) {
   api = spawn(process.execPath, [path.join(apiDir, 'node_modules/tsx/dist/cli.mjs'), 'src/server.ts'], {
     cwd: apiDir,
     env: {
@@ -83,6 +84,7 @@ export async function startApi(database) {
       API_BIBLE_MODE: 'mock',
       RATE_LIMIT_SCALE: '50',
       LOG_LEVEL: 'debug', // so the check for leaked secrets covers as much as possible
+      ...extra,
     },
   });
   api.stdout.on('data', (d) => (apiLog += d));

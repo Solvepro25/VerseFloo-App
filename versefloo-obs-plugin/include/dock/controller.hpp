@@ -45,6 +45,7 @@ public:
 	void cancel_connect() override;
 	void open_sign_in_page() override;
 	void open_dashboard() override;
+	void open_downloads() override;
 	void sign_out() override;
 	void reconnect() override;
 	bool command(const std::string &type, const std::string &fields) override;

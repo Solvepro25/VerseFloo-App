@@ -215,6 +215,9 @@ struct Dock::Impl {
 	QWidget *main_page = nullptr;
 	QLabel *brand_link = nullptr;
 	QLabel *message = nullptr, *notice = nullptr, *update_advised = nullptr, *not_saved_label = nullptr, *backup_warning = nullptr;
+	QWidget *update_box = nullptr;
+	QLabel *update_available = nullptr;
+	QString update_version; ///< Kept until the dock is built.
 	// sign-in
 	QLabel *sign_in_state = nullptr, *sign_in_message = nullptr, *user_code = nullptr;
 	QWidget *code_box = nullptr;
@@ -372,7 +375,16 @@ struct Dock::Impl {
 							     QStringLiteral("This version of the plugin will stop being supported. Please update it at versefloo.com/obs."), "warning"));
 		outer->addWidget(not_saved_label = make_label("notSaved",
 							      QStringLiteral("Your sign-in could not be saved on this computer. You will need to connect again after OBS closes."), "warning"));
-		for (QWidget *w : {message, backup_warning, notice, update_advised, not_saved_label})
+		update_box = new QWidget;
+		auto *update_row = new QHBoxLayout(update_box);
+		update_row->setContentsMargins(0, 0, 0, 0);
+		update_row->addWidget(update_available = make_label("updateAvailable", {}, "warning"), 1);
+		auto *download = make_button("downloadUpdate", "Download");
+		download->setAccessibleName(QStringLiteral("Download the new version"));
+		update_row->addWidget(download);
+		on_click(download, [this] { actions.open_downloads(); });
+		outer->addWidget(update_box);
+		for (QWidget *w : std::initializer_list<QWidget *>{message, backup_warning, notice, update_advised, not_saved_label, update_box})
 			w->hide();
 
 		// Moving a widget to a new parent makes Qt apply OBS's whole theme again to everything inside it,
@@ -996,6 +1008,8 @@ struct Dock::Impl {
 		set_notice(message, problem);
 		set_notice(notice, qs(session.notice_message));
 		update_advised->setVisible(session.update_advised);
+		update_available->setText(QStringLiteral("VerseFloo for OBS %1 is available.").arg(update_version));
+		update_box->setVisible(!update_version.isEmpty());
 		not_saved_label->setVisible(not_saved);
 		backup_warning->setVisible(session.backup_speech);
 		render_sign_in();
@@ -1253,6 +1267,12 @@ void Dock::forget_account()
 void Dock::show_message(const std::string &message)
 {
 	impl_->problem = qs(message);
+	impl_->render();
+}
+
+void Dock::show_update(const std::string &version)
+{
+	impl_->update_version = qs(version);
 	impl_->render();
 }
 
