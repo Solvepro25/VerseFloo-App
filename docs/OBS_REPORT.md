@@ -64,7 +64,7 @@ Server-side: trial, active, grace, paused, cancelled, expired, talk-hour allowan
 
 | | Status |
 |---|---|
-| Windows NSIS installer and zip, with OBS detection, per-version layout, portable support, upgrade and uninstaller | Built here and compiled with warnings as errors; **not yet run** (needs an administrator prompt) |
+| Windows NSIS installer and zip, with OBS detection, per-version layout, portable support, upgrade and uninstaller | **Verified** for portable OBS 32.2.2 and 33.0.3 (silent install, layout, OBS loads it, upgrade, clean uninstall: 20 of 20 checks); installing into a normal OBS (ProgramData) **not verified** |
 | macOS `.pkg`, notarization script, uninstall script | **Implemented, not verified** |
 | Linux archive with install and uninstall scripts | **Implemented, not verified** |
 | CI on GitHub Actions (Windows, macOS, Linux; sanitizers on Linux; draft release on `obs-v*` tags) | **Implemented, not verified** (never pushed to run) |
@@ -91,7 +91,7 @@ Server-side: trial, active, grace, paused, cancelled, expired, talk-hour allowan
 
 ## Known limitations
 
-- Nothing is signed; macOS and Linux have never been built or run; the Windows installer has not been run.
+- Nothing is signed; macOS and Linux have never been built or run; the Windows installer has been run only into portable OBS copies.
 - The Linux archive does not work with the Flatpak OBS; a Flatpak extension is not built.
 - Several API instances with real Redis have not been run.
 - The compatibility notice set in the admin dashboard is returned by the API but not yet shown anywhere.

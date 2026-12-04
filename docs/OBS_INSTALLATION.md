@@ -2,7 +2,7 @@
 
 For church media teams and support staff. You need OBS Studio 32.0 or later (64-bit) and a VerseFloo account. Downloads are on versefloo.com/obs and in the customer app under **Settings → OBS Studio** (app.versefloo.com/integrations/obs).
 
-**Status of each installer** (details in `VERIFICATION.md`): the Windows installer is built and compiles cleanly, but has not yet been run on a real Windows installation of OBS. The macOS and Linux installers are written but have never been built or run. None of the files are signed yet.
+**Status of each installer** (details in `VERIFICATION.md`): the Windows installer has been tested installing into, upgrading and uninstalling from portable OBS 32.2.2 and 33.0.3; installing into a normal OBS installation has not been tested yet. The macOS and Linux installers are written but have never been built or run. None of the files are signed yet.
 
 ## Before you install
 
