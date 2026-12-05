@@ -38,7 +38,7 @@ jobs:
         include:
           - { name: Linux, os: ubuntu-24.04, flags: '-DVERSEFLOO_BUILD_UI=ON' }
           - { name: Linux sanitizers, os: ubuntu-24.04, flags: '-DVERSEFLOO_BUILD_UI=ON -DVERSEFLOO_SANITIZER=address,undefined' }
-          - { name: macOS, os: macos-14, flags: '' }
+          - { name: macOS, os: macos-15, flags: '' }
           - { name: Windows, os: windows-2022, flags: '' }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
@@ -89,7 +89,7 @@ jobs:
   package-macos:
     name: Package (macOS universal)
     needs: unit-tests
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 120
     env:
       HAS_CERTS: ${{ secrets.MACOS_CERTS_BASE64 != '' }}

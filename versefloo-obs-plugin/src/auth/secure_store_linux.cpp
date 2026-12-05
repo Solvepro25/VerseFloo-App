@@ -39,7 +39,7 @@ constexpr size_t kMaxFile = 64 * 1024;
 
 const SecretSchema *schema()
 {
-	static const SecretSchema s = {"com.versefloo.obs", SECRET_SCHEMA_NONE, {{"entry", SECRET_SCHEMA_ATTRIBUTE_STRING}, {nullptr, SecretSchemaAttributeType(0)}}, 0, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr};
+	static const SecretSchema s = {"com.versefloo.obs", SECRET_SCHEMA_NONE, {{"entry", SECRET_SCHEMA_ATTRIBUTE_STRING}, {nullptr, SecretSchemaAttributeType(0)}}, 0, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr};
 	return &s;
 }
 
